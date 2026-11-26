@@ -48,15 +48,19 @@ since_date=${date:0:4}-${date:4:2}-${date:6:2}T00:00:00
 until_date=${date:0:4}-${date:4:2}-${date:6:2}T23:59:59
 
 # Run the git log command
-shown_date=$(date +"%Y/%m(%b)/%d" -d $date)
-shown_date+="\n--------------------------\n"
+shown_date=$(date +"%Y/%m(%b)/%d" -d "$date")
 
-commit_messages=$(git log --since=$since_date --until=$until_date --format=%s)
+commit_messages=$(git log --since="$since_date" --until="$until_date" --format=%s)
 if $use_cut; then
 	commit_messages=$(echo "$commit_messages" | cut -d: -f2)
 fi
 
-echo -e "$shown_date\n$commit_messages" | less -X
+# INFO: printf (not `echo -e`) so backslashes inside commit messages stay untouched
+printf '%s\n%s\n\n%s\n' "$shown_date" "--------------------------" "$commit_messages" | less -X
 
-# Copy to clipboard if has xclip
-echo -e "$commit_messages" | xclip -sel clip 2>/dev/null
+# Copy to clipboard (Wayland first, then X11)
+if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy >/dev/null 2>&1; then
+	printf '%s\n' "$commit_messages" | wl-copy 2>/dev/null
+elif command -v xclip >/dev/null 2>&1; then
+	printf '%s\n' "$commit_messages" | xclip -sel clip 2>/dev/null
+fi

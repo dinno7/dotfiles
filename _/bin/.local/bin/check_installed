@@ -1,7 +1,7 @@
 #!/bin/bash
 
 is_package_exist() {
-	if pacman -Qe $1 &>/dev/null; then
+	if pacman -Q -- "$1" &>/dev/null; then
 		echo "$1 is installed"
 		return 0
 	else
@@ -9,3 +9,12 @@ is_package_exist() {
 		return 1
 	fi
 }
+
+# INFO: When executed directly (not sourced) check the packages given as args
+if [[ "${BASH_SOURCE[0]}" == "$0" ]] && [ $# -gt 0 ]; then
+	rc=0
+	for pkg in "$@"; do
+		is_package_exist "$pkg" || rc=1
+	done
+	exit "$rc"
+fi

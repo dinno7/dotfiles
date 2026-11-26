@@ -6,18 +6,14 @@ COMPRESS_BACKUP="true"
 
 # INFO: Get options
 for arg in "$@"; do
-	# INFO: Get --remote option
 	case $arg in
+	# INFO: Get --remote option
 	--remote=*)
 		SYNC_TO_GOOGLE_DRIVE="${arg#*=}"
-		shift
 		;;
-	esac
-
-	case $arg in
+	# INFO: Get --compress option
 	--compress=*)
 		COMPRESS_BACKUP="${arg#*=}"
-		shift
 		;;
 	esac
 done
@@ -62,9 +58,10 @@ for path in "${EXCLUDE_PATHS[@]}"; do
 	EXCLUDE_ARGS+=("--exclude=$path")
 done
 
+# INFO: Must be called right after the command to check, it returns that status
 check_last_command_status() {
-	# INFO: Check if the backup was successful
-	if [ $? -eq 0 ]; then
+	local status=$?
+	if [ $status -eq 0 ]; then
 		echo "---------- OK ----------"
 		if [ -n "${1+x}" ]; then
 			echo $1
@@ -77,10 +74,11 @@ check_last_command_status() {
 		echo "Failed. Please check the output for errors." >&2
 		echo "---------------------------" >&2
 	fi
+	return $status
 }
 
 is_package_exist() {
-	if pacman -Qe $1 &>/dev/null; then
+	if pacman -Q -- "$1" &>/dev/null; then
 		echo "$1 is installed"
 		return 0
 	else
@@ -123,7 +121,7 @@ check_rsync_installed
 
 # INFO: Get installed packages:
 INSTALLED_PKGS_DIR="$HOME/.installed_pkgs"
-mkdir $INSTALLED_PKGS_DIR 2>/dev/null
+mkdir -p "$INSTALLED_PKGS_DIR"
 yay -Qve >"$INSTALLED_PKGS_DIR/verbose.txt"
 yay -Qvei >"$INSTALLED_PKGS_DIR/info.txt"
 yay -Qqe >"$INSTALLED_PKGS_DIR/names.txt"
@@ -151,12 +149,14 @@ if [ "$COMPRESS_BACKUP" = "true" ]; then
 
 	tar --create --gzip \
 		--file="$BACKUP_COMPRESS_DEST" \
-		--checkpoint=10000 $BACKUP_DEST
+		--checkpoint=10000 "$BACKUP_DEST"
 
-	check_last_command_status "Cmpressing backup complete successfully"
-
-	# ? Deleting the backup directory
-	rm -rf "$BACKUP_DEST" 2>/dev/null
+	# ? Delete the uncompressed copy only when the archive was created successfully
+	if check_last_command_status "Compressing backup complete successfully"; then
+		rm -rf -- "$BACKUP_DEST" 2>/dev/null
+	else
+		echo "Keeping $BACKUP_DEST because compressing failed" >&2
+	fi
 fi
 
 # ? Check to sync with google-drive or not

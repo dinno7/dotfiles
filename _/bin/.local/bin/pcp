@@ -1,21 +1,18 @@
 #!/bin/bash
 
-# Usage: script.sh [search_pattern] [destination_dir]
-SEARCH_PATTERN="${1:-.}"
+# Usage: pcp [search_glob (default: *)] [search_path (default: .)] [destination_dir (default: ./copied_files)]
+SEARCH_PATTERN="${1:-*}"
 SEARCH_PATH="${2:-.}"
 DEST_DIR="${3:-./copied_files}"
 
 # Create destination directory if it doesn't exist
 mkdir -p "$DEST_DIR"
 
-# Counter for duplicate names
-declare -A file_count
-
-# Process files with fd and xargs
-fd --glob "$SEARCH_PATTERN" "$SEARCH_PATH" -t f -0 | while IFS= read -r -d '' file; do
+# Process files with fd (skip the destination dir itself so reruns do not copy copies)
+DEST_BASENAME="$(basename -- "$(realpath -m -- "$DEST_DIR")")"
+fd --glob "$SEARCH_PATTERN" "$SEARCH_PATH" -t f -0 --exclude "$DEST_BASENAME" | while IFS= read -r -d '' file; do
 	# Get the original filename
-	basename=$(basename "$file")
-	dir=$(dirname "$file")
+	basename="${file##*/}"
 
 	# Check if file already exists in destination
 	if [[ ! -e "$DEST_DIR/$basename" ]]; then
