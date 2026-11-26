@@ -23,7 +23,7 @@ if cmd_exists git; then
 fi
 
 if cmd_exists wl-copy; then
-  alias cpc="wl-copy"
+  alias cpc="wl-copy -n"
 elif cmd_exists xclip; then
   alias cpc="xclip -sel clip -r"
 fi
