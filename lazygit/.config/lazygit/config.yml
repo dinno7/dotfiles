@@ -1,5 +1,6 @@
 gui:
   nerdFontsVersion: "3"
+  fileTreeSortOrder: foldersFirst
   theme:
     activeBorderColor:
       - "#ff9e64"
@@ -34,45 +35,43 @@ git:
     - colorArg: always
       command: delta --dark --paging=never --syntax-theme base17-256 --diff-so-fancy -s
 
+keybinding:
+  universal:
+    diffingMenu: "~"
+  files:
+    collapseAll: W
+
 customCommands:
-  - key: "<c-c>"
-    description: "AI-powered conventional commit"
-    context: "global"
-    loadingText: "Generating commit messages..."
+  - key: "G"
+    context: files
+    description: "Generate commit suggestions via agent cli"
+    output: terminal
+    # Change the CLI and flags after `sh`. {prompt} is replaced with the instructions.
+    # Without {prompt}, the CLI receives the instructions and staged diff together on stdin.
+    # Codex --json supplies token counts. Plain output uses one subject per line
+    # with an optional tab-separated description.
+    command: >-
+      sh -c 'exec python3 "${XDG_CONFIG_HOME:-$HOME/.config}/lazygit/commit-suggestions.py" -- "$@"' sh
+      codex -m gpt-6-luna -c 'model_reasoning_effort="low"' -a never exec --ephemeral --sandbox read-only --skip-git-repo-check --color never --json '{prompt}'
+  - key: "<c-g>"
+    context: files
+    description: "Choose and edit a commit suggestion"
     prompts:
-      - type: "menu"
-        key: "Type"
-        title: "Type of change"
-        options:
-          - name: "feat"
-            description: "A new feature"
-            value: "feat"
-          - name: "fix"
-            description: "A bug fix"
-            value: "fix"
-          - name: "chore"
-            description: "Maintenance / tooling / non-user-facing"
-            value: "chore"
-          - name: "docs"
-            description: "Documentation only"
-            value: "docs"
-          - name: "style"
-            description: "Formatting / linting / no behavior change"
-            value: "style"
-          - name: "refactor"
-            description: "Refactor without behavior change"
-            value: "refactor"
-          - name: "perf"
-            description: "Performance improvement"
-            value: "perf"
-          - name: "test"
-            description: "Add or update tests"
-            value: "test"
-      - type: "menuFromCommand"
-        title: "AI Generated Commit Messages"
-        key: "CommitFile"
-        command: "lgaicm suggest --type {{.Form.Type}}"
-        filter: "^(?P.*?) <===> (?P.*)$"
-        valueFormat: "{{.file}}"
-        labelFormat: "{{.label}}"
-    command: "lgaicm commit --file {{.Form.CommitFile | quote}}"
+      - type: menuFromCommand
+        title: "Choose a commit suggestion"
+        key: Suggestion
+        command: >-
+          sh -c 'exec python3 "${XDG_CONFIG_HOME:-$HOME/.config}/lazygit/commit-suggestions.py" --cached'
+      - type: input
+        title: "Edit commit subject"
+        key: Subject
+        initialValue: "{{.Form.Suggestion}}"
+      - type: input
+        title: "Edit optional description and confirm commit"
+        key: Description
+        condition: >-
+          {{ ne (runCommand (printf "sh -c 'exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/lazygit/commit-suggestions.py\" --description \"$1\"' sh %s" (.Form.Suggestion | quote))) "" }}
+        initialValue: >-
+          {{ runCommand (printf "sh -c 'exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/lazygit/commit-suggestions.py\" --description \"$1\"' sh %s" (.Form.Suggestion | quote)) }}
+    command: >-
+      git commit -m {{.Form.Subject | quote}}{{if .Form.Description}} -m {{.Form.Description | quote}}{{end}}
