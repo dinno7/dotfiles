@@ -4,10 +4,18 @@ return {
   lazy = false,
   ---@type snacks.Config
   opts = {
+    styles = {
+      lazygit = {
+        width = 0,
+        height = 0,
+        border = "none", -- optional: removes the floating window border
+      },
+    },
     bigfile = { enabled = true },
     input = { enabled = true },
     picker = { enabled = true },
     zen = { enabled = true },
+    lazygit = { enabled = true },
     -- dashboard = { enabled = true },
     -- explorer = { enabled = true },
     -- indent = { enabled = true },
@@ -28,6 +36,13 @@ return {
   },
   keys = {
     -- Top Pickers & Explorer
+    {
+      "<leader>lg",
+      function()
+        Snacks.lazygit()
+      end,
+      desc = "Lazygit",
+    },
     {
       "<leader>fs",
       function()
