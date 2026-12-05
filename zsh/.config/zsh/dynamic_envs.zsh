@@ -68,10 +68,10 @@ if cmd_exists fzf; then
   fi
   FZF_PREVIEW_COMMAND="if [ -d {} ]; then $FZF_DIR_PREVIEW; else $FZF_FILE_PREVIEW; fi"
   FZF_PREVIEW_OPTS="
-    --bind 'ctrl-/:change-preview-window(up|right|hidden|)'
+    --bind 'ctrl-/:change-preview-window(bottom|up|left|)'
     --bind 'ctrl-\:change-preview-window(hidden|)'
     --preview '$FZF_PREVIEW_COMMAND'
-    --preview-window 'bottom:80%'
+    --preview-window 'right:80%'
     --preview-border 'rounded'
     --preview-label 'Press CTRL-\ or CTRL-/ to toggle preview'
   "
