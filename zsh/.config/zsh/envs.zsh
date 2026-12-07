@@ -19,6 +19,8 @@ export XDG_STATE_HOME="$HOME/.local/state" # Logs and state files
 
 export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship/starship.toml"
 
+export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+
 export GOPATH="$XDG_DATA_HOME/go"
 export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
 export CARGO_HOME="$XDG_DATA_HOME/cargo"
@@ -65,5 +67,3 @@ export OMZ_EXTERNAL_PLUGINS=(
   "MichaelAquilina/zsh-you-should-use"
   "zdharma-continuum/fast-syntax-highlighting"
 )
-
-

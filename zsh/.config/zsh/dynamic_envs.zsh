@@ -30,6 +30,7 @@ if cmd_exists batcat || cmd_exists bat; then
 fi
 
 if cmd_exists fzf; then
+  alias -g F='| fzf'
   export FZF_BASE="${commands[fzf]:h}"
 
   # INFO: Clipboard sink used by the fzf `ctrl-y` binds (prefer Wayland-native)

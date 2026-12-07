@@ -15,6 +15,11 @@ if cmd_exists fzf; then
   eval "$(fzf --zsh)"
 fi
 
+# NOTE: Set up autin
+if cmd_exists atuin; then
+  eval "$(atuin init zsh)"
+fi
+
 # NOTE: Hook direnv (https://direnv.net/)
 if cmd_exists direnv; then
   eval "$(direnv hook zsh)"

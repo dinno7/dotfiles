@@ -24,7 +24,11 @@ function mdd() {
 }
 
 function dud() {
-  du -shx "${*:-.}"/* | sort -hr
+  if cmd_exists dust; then
+    dust -rd 1 "${*:-.}"
+  else
+    du -shx "${*:-.}"/* | sort -hr
+  fi
 }
 
 if cmd_exists yazi; then
