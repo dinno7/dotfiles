@@ -2,7 +2,7 @@ local terminal = "alacritty"
 local browser = "floorp"
 local vpn = "throne"
 local telegram = "telegram-desktop"
-local fileManager = "alacritty msg create-window --command='yazi'"
+local fileManager = "alacritty msg create-window --command env -u HYPRLAND_INSTANCE_SIGNATURE yazi"
 local fileManagerUI = "nautilus"
 local monitor = "alacritty msg create-window --command='btop'"
 
