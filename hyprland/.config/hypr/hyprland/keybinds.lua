@@ -67,20 +67,45 @@ local function workspaceIsScrolling()
 	return hl.get_active_workspace().tiled_layout == "scrolling"
 end
 
-hl.bind(mainMod .. " + l", function()
-	if workspaceIsScrolling() then
-		hl.dispatch(hl.dsp.layout("focus r"))
-	else
-		hl.dispatch(hl.dsp.focus({ direction = "right" }))
+-- Fallback to workspace switching when reach
+-- end of the current workspace windows and it is scrolling layout
+local function focusHorizontally(direction)
+	local workspace = hl.get_active_workspace()
+	if not workspace then
+		return
 	end
+
+	local window = hl.get_active_window()
+	if workspaceIsScrolling() then
+		hl.dispatch(hl.dsp.layout("focus " .. direction))
+	else
+		hl.dispatch(hl.dsp.focus({ direction = direction }))
+	end
+
+	-- general.no_focus_fallback keeps focus on the same window at the edge.
+	if hl.get_active_window() ~= window or hl.get_active_workspace() ~= workspace then
+		return
+	end
+
+	local step = direction == "l" and -1 or 1
+	for offset = 1, #hl.get_workspaces() - 1 do
+		local target = hl.get_workspace(string.format("e%+d", step * offset))
+		if not target or target == workspace then
+			return
+		end
+		if not target.is_empty then
+			hl.dispatch(hl.dsp.focus({ workspace = target }))
+			return
+		end
+	end
+end
+
+hl.bind(mainMod .. " + l", function()
+	focusHorizontally("r")
 end)
 
 hl.bind(mainMod .. " + h", function()
-	if workspaceIsScrolling() then
-		hl.dispatch(hl.dsp.layout("focus l"))
-	else
-		hl.dispatch(hl.dsp.focus({ direction = "left" }))
-	end
+	focusHorizontally("l")
 end)
 
 local function workspaceIsMonocle()
@@ -195,7 +220,11 @@ end)
 -- power binds
 -- Use hyprshutdown for a graceful exit when it is installed, otherwise fall back to the plain command
 local function powerCmd(action)
-	return string.format("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown --post-cmd '%s' || %s", action, action)
+	return string.format(
+		"command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown --post-cmd '%s' || %s",
+		action,
+		action
+	)
 end
 
 hl.bind(secondMod .. " + P", hl.dsp.submap("⏻"))
