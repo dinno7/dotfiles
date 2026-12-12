@@ -1,5 +1,23 @@
 -- MONITOR CONFIG
 -- -- See https://wiki.hypr.land/Configuring/Basics/Monitors/
+
+-- Hades monitor
+hl.monitor({
+	output = "desc:California Institute of Technology 0x1606",
+	mode = "preferred",
+	position = "auto-left",
+	scale = 1.6,
+})
+
+-- Second monitor(Arzopa)
+hl.monitor({
+	output = "desc:GWD ARZOPA 0x0965020C",
+	mode = "preferred",
+	position = "auto-left",
+	scale = 1.6,
+})
+
+-- Fallback
 hl.monitor({
 	output = "",
 	mode = "preferred",
