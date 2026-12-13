@@ -1,23 +1,26 @@
 #!/bin/bash
 
+set -euo pipefail
+
 # Usage: pcp [search_glob (default: *)] [search_path (default: .)] [destination_dir (default: ./copied_files)]
 SEARCH_PATTERN="${1:-*}"
-SEARCH_PATH="${2:-.}"
+SEARCH_PATH="$(realpath -e -- "${2:-.}")"
 DEST_DIR="${3:-./copied_files}"
 
 # Create destination directory if it doesn't exist
-mkdir -p "$DEST_DIR"
+mkdir -p -- "$DEST_DIR"
+DEST_DIR="$(realpath -e -- "$DEST_DIR")"
 
-# Process files with fd (skip the destination dir itself so reruns do not copy copies)
-DEST_BASENAME="$(basename -- "$(realpath -m -- "$DEST_DIR")")"
-fd --glob "$SEARCH_PATTERN" "$SEARCH_PATH" -t f -0 --exclude "$DEST_BASENAME" | while IFS= read -r -d '' file; do
+# Skip only the destination, even when other directories share its name.
+fd --absolute-path --glob --type f --print0 -- "$SEARCH_PATTERN" "$SEARCH_PATH" | while IFS= read -r -d '' file; do
+	[[ "$file" == "${DEST_DIR%/}/"* ]] && continue
 	# Get the original filename
 	basename="${file##*/}"
 
 	# Check if file already exists in destination
-	if [[ ! -e "$DEST_DIR/$basename" ]]; then
+	if [[ ! -e "$DEST_DIR/$basename" && ! -L "$DEST_DIR/$basename" ]]; then
 		# No conflict - copy directly
-		cp "$file" "$DEST_DIR/"
+		cp -- "$file" "$DEST_DIR/"
 		echo "Copied: $file -> $DEST_DIR/$basename"
 	else
 		# Conflict exists - create unique name
@@ -39,8 +42,8 @@ fd --glob "$SEARCH_PATTERN" "$SEARCH_PATH" -t f -0 --exclude "$DEST_BASENAME" | 
 				new_name="${basename}_${counter}"
 			fi
 
-			if [[ ! -e "$DEST_DIR/$new_name" ]]; then
-				cp "$file" "$DEST_DIR/$new_name"
+			if [[ ! -e "$DEST_DIR/$new_name" && ! -L "$DEST_DIR/$new_name" ]]; then
+				cp -- "$file" "$DEST_DIR/$new_name"
 				echo "Copied (renamed): $file -> $DEST_DIR/$new_name"
 				break
 			fi
