@@ -47,7 +47,7 @@ This repository contains a script to manage your dotfiles using symbolic links. 
 - [fastfetch](https://github.com/fastfetch-cli/fastfetch)(Recommended) or [neofetch](https://github.com/dylanaraps/neofetch)
 - [lazygit](https://github.com/jesseduffield/lazygit)
 - [yazi](https://github.com/sxyazi/yazi)
-- [Überzug++](https://github.com/jstkdng/ueberzugpp): for support image preview in yazi(alacritty)
+- [Chafa](https://hpjansson.org/chafa/) for inline Yazi previews in Alacritty on Hyprland
 
 > [!WARNING]
 > Please do not modify it if you do not know what are you doing
