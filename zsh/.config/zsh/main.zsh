@@ -33,12 +33,17 @@ zstyle :omz:plugins:ssh-agent quiet yes
 autoload -U add-zsh-hook
 autoload -Uz zmv
 
-# NOTE: Additional keybinding
-bindkey '\ee' edit-command-line # Press Alt+e to edit cmd in editor
-bindkey '\eq' push-line-or-edit # Press Alt+q to stash current cmd
-
 # NOTE: Setup oh my zsh
 sourcefiles "$ZSH/oh-my-zsh.sh"
 
 # NOTE: after load hook
 sourcefiles "$DINNO_ZSH_DIR/after_load.zsh"
+
+# Bind after Oh My Zsh and zsh-vi-mode select their keymaps.
+autoload -Uz edit-command-line
+zle -N edit-command-line
+for keymap in emacs viins vicmd; do
+  bindkey -M "$keymap" '\ee' edit-command-line
+  bindkey -M "$keymap" '\eq' push-line-or-edit
+done
+unset keymap
