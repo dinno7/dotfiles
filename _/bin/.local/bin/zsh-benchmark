@@ -1,0 +1,163 @@
+#!/usr/bin/env python3
+
+import argparse
+import errno
+import json
+import os
+import pty
+import select
+import shutil
+import signal
+import subprocess
+import tempfile
+import termios
+from contextlib import suppress
+from datetime import datetime, timezone
+from pathlib import Path
+from statistics import median
+from time import perf_counter, sleep
+
+SAMPLES = 10
+TIMEOUT = 15
+
+
+def measure_startup(zsh, env):
+    start = perf_counter()
+    deadline = start + TIMEOUT
+    pid, terminal = pty.fork()
+    if pid == 0:
+        try:
+            termios.tcsetwinsize(0, (24, 80))
+            os.chdir(Path.home())
+            os.execve(zsh, [zsh, "-i", "-o", "histignorespace"], env)
+        finally:
+            os._exit(127)
+
+    marker = f"__zsh_benchmark_{pid}__".encode()
+    elapsed = None
+    output = b""
+    finished_pid = 0
+    try:
+        # A leading space keeps the probe out of Zsh history. Its echo contains $$, not the PID.
+        os.write(
+            terminal, b' builtin print -r -- "__zsh_benchmark_${$}__"; builtin exit 0\n'
+        )
+        while True:
+            remaining = deadline - perf_counter()
+            if remaining <= 0 or not select.select([terminal], [], [], remaining)[0]:
+                raise TimeoutError(
+                    f"Interactive Zsh did not finish within {TIMEOUT} seconds"
+                )
+            try:
+                chunk = os.read(terminal, 4096)
+            except OSError as error:
+                if error.errno != errno.EIO:
+                    raise
+                break  # Linux reports a closed PTY as EIO.
+            if not chunk:
+                break
+            if elapsed is None:
+                output += chunk
+                if marker in output:
+                    elapsed = (perf_counter() - start) * 1000
+                output = output[-len(marker) :]
+        while not finished_pid:
+            finished_pid, status = os.waitpid(pid, os.WNOHANG)
+            if not finished_pid:
+                if perf_counter() >= deadline:
+                    raise TimeoutError(
+                        f"Interactive Zsh did not exit within {TIMEOUT} seconds"
+                    )
+                sleep(0.001)
+    finally:
+        os.close(terminal)
+        if not finished_pid:
+            with suppress(ProcessLookupError):
+                os.kill(pid, signal.SIGKILL)
+            os.waitpid(pid, 0)
+    if elapsed is None or status != 0:
+        raise RuntimeError("Interactive Zsh exited before the benchmark completed")
+    return elapsed
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        description="Benchmark interactive Zsh startup and save a timestamped snapshot. "
+        "Requires Python 3.11+ and Zsh."
+    )
+    parser.add_argument(
+        "label", nargs="?", help="description of the configuration being measured"
+    )
+    args = parser.parse_args()
+    zsh = shutil.which("zsh")
+    if not zsh:
+        parser.exit(1, "zsh-benchmark: zsh was not found on PATH\n")
+
+    state_home = os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state"
+    directory = Path(state_home) / "zsh-benchmark"
+    env = dict(
+        os.environ,
+        WITHOUT_TMUX="true",
+        DISABLE_AUTO_UPDATE="true",
+        TERM="xterm-256color",
+    )
+    env.pop("TMUX", None)
+    env.pop("TMUX_PANE", None)
+
+    try:
+        print(
+            f"Measuring {SAMPLES} interactive Zsh startups after one warm-up…",
+            flush=True,
+        )
+        measure_startup(zsh, env)
+        samples = [round(measure_startup(zsh, env), 3) for _ in range(SAMPLES)]
+        timestamp = datetime.now(timezone.utc)
+        directory.mkdir(parents=True, exist_ok=True)
+        previous_file = max(directory.glob("*.json"), default=None)
+        snapshot = {
+            "timestamp": timestamp.isoformat(),
+            "label": args.label,
+            "zsh_version": subprocess.check_output(
+                [zsh, "--version"], text=True
+            ).strip(),
+            "samples_ms": samples,
+            "median_ms": round(median(samples), 3),
+        }
+        if previous_file:
+            previous = json.loads(previous_file.read_text())
+            snapshot["previous_snapshot"] = previous_file.name
+            snapshot["change_ms"] = round(
+                snapshot["median_ms"] - previous["median_ms"], 3
+            )
+
+        filename = timestamp.strftime("%Y%m%dT%H%M%S.%fZ") + f"-{os.getpid()}.json"
+        with tempfile.NamedTemporaryFile(
+            mode="w", dir=directory, delete=False
+        ) as pending:
+            try:
+                json.dump(snapshot, pending, indent=2)
+                pending.write("\n")
+                pending.close()
+                os.replace(pending.name, directory / filename)
+            finally:
+                Path(pending.name).unlink(missing_ok=True)
+    except (
+        OSError,
+        RuntimeError,
+        subprocess.SubprocessError,
+        ValueError,
+        KeyError,
+    ) as error:
+        parser.exit(1, f"zsh-benchmark: {error}\n")
+
+    print(
+        f"Median startup {snapshot['median_ms']:.1f} ms (range {min(samples):.1f}–{max(samples):.1f} ms)"
+    )
+    if previous_file:
+        label = previous["label"] or previous["timestamp"]
+        print(f"Change from {label!r}: {snapshot['change_ms']:+.1f} ms")
+    print(f"Snapshot saved to {directory / filename}")
+
+
+if __name__ == "__main__":
+    main()
