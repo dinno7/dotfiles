@@ -17,6 +17,24 @@
 -- })
 
 -- Workspace rules
+local arzopa = "desc:GWD ARZOPA 0x0965020C"
+hl.workspace_rule({
+	workspace = "1",
+	monitor = arzopa,
+	default = true,
+})
+
+local function place_workspace_one()
+	local monitor = hl.get_monitor(arzopa)
+	local workspace = hl.get_workspace(1)
+	if monitor and workspace and workspace.monitor and workspace.monitor.id ~= monitor.id then
+		hl.dispatch(hl.dsp.workspace.move({ workspace = 1, monitor = monitor }))
+	end
+end
+
+hl.on("config.reloaded", place_workspace_one)
+hl.on("monitor.added", place_workspace_one)
+
 hl.workspace_rule({
 	workspace = "2",
 	layout = "scrolling",
