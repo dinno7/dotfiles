@@ -1,10 +1,15 @@
 local terminal = "alacritty"
+
+local function terminalCommand(command)
+	return terminal .. " msg create-window -e " .. command .. " 2>/dev/null || " .. terminal .. " -e " .. command
+end
+
 local browser = "floorp"
 local vpn = "throne"
 local telegram = "telegram-desktop"
-local fileManager = "alacritty msg create-window --command env -u HYPRLAND_INSTANCE_SIGNATURE yazi"
+local fileManager = terminalCommand("env -u HYPRLAND_INSTANCE_SIGNATURE yazi")
 local fileManagerUI = "nautilus"
-local monitor = "alacritty msg create-window --command='btop'"
+local monitor = terminalCommand("btop")
 
 local baseNoctaliaBase = "noctalia msg panel-toggle"
 local note = baseNoctaliaBase .. " davemhammer/obsidian:manager"
@@ -177,7 +182,7 @@ hl.bind(secondMod .. " + bracketright", hl.dsp.window.move({ workspace = "e+1" }
 hl.bind(secondMod .. " + bracketleft", hl.dsp.window.move({ workspace = "e-1" }))
 
 -- Take screenshot
-hl.bind(secondMod .. " + S", hl.dsp.exec_cmd('grim -g "$(slurp -d)" - | wl-copy'))
+hl.bind(secondMod .. " + S", hl.dsp.exec_cmd('region=$(slurp -d) && grim -g "$region" - | wl-copy'))
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
@@ -186,10 +191,11 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Submaps
 --
 -- Resizing
-hl.bind(secondMod .. " + R", hl.dsp.submap("󰆾"))
+hl.bind(secondMod .. " + R", function()
+	hl.dispatch(hl.dsp.exec_cmd("notify-send -t 2000 'Resize Mode Active'"))
+	hl.dispatch(hl.dsp.submap("󰆾"))
+end)
 hl.define_submap("󰆾", function()
-	os.execute("notify-send 'Resize Mode Active' -t 2000")
-
 	-- Resize right (increase width)
 	hl.bind("l", hl.dsp.window.resize({ x = 10, y = 0, relative = true }), { repeating = true })
 
