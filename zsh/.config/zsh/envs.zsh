@@ -1,7 +1,6 @@
 #! /usr/bin/env bash
 
 export ZSH="$HOME/.oh-my-zsh"
-export TERM="xterm-256color"
 export DEFAULT_USER="${USER:-$(whoami)}"
 export DINNO_ZSH_LOGO="$HOME/.dinno_logo.txt"
 
@@ -19,7 +18,9 @@ export XDG_STATE_HOME="$HOME/.local/state" # Logs and state files
 
 export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship/starship.toml"
 
-export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+if [[ -z "$SSH_AUTH_SOCK" && -n "$XDG_RUNTIME_DIR" && -S "$XDG_RUNTIME_DIR/ssh-agent.socket" ]]; then
+  export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+fi
 
 # export ATUIN_HOME="$XDG_CONFIG_HOME/atuin"
 export GOPATH="$XDG_DATA_HOME/go"
