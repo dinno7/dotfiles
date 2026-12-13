@@ -32,13 +32,23 @@ function dud() {
 }
 
 if cmd_exists yazi; then
+  function yazi() {
+    # Keep previews in the terminal while Überzug++ uses legacy Hyprland IPC.
+    env -u HYPRLAND_INSTANCE_SIGNATURE yazi "$@"
+  }
+
   function y() {
     local tmp cwd
-    tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
-    command yazi "$@" --cwd-file="$tmp"
-    IFS= read -r -d '' cwd <"$tmp"
-    [ "$cwd" != "$PWD" ] && [ -d "$cwd" ] && builtin cd -- "$cwd" || builtin true
-    command rm -f -- "$tmp"
+    tmp="$(mktemp -t "yazi-cwd.XXXXXX")" || return
+    {
+      yazi --cwd-file="$tmp" "$@" || return
+      IFS= read -r -d '' cwd <"$tmp"
+      if [[ -d "$cwd" && "$cwd" != "$PWD" ]]; then
+        builtin cd -- "$cwd"
+      fi
+    } always {
+      command rm -f -- "$tmp"
+    }
   }
 fi
 
@@ -49,7 +59,6 @@ if cmd_exists bw; then
       return 1
     fi
     bw unlock --passwordenv BW_MASTER_PASSWORD --raw
-    echo "Vault unlocked!"
   }
 fi
 
