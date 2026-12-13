@@ -89,11 +89,7 @@ if cmd_exists bw; then
 fi
 
 function get_ips() {
-  command grep -Po "(\b25[0-5]|\b2[0-4][0-9]|\b[01]?[0-9][0-9]?)(\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}" -- "$1" | head -n "$2" | xargs | sed "s/ /,/g"
-}
-
-function ips_test() {
-  tail -n +2 "$1" | cut -d',' -f1 | uniq | xargs -I{} bash -c 'ping -c1 -W1 {} >/dev/null && echo {}'
+  command grep -Po "(\b25[0-5]|\b2[0-4][0-9]|\b[01]?[0-9][0-9]?)(\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}" -- "${1:?Define file include ips in first arg}" | head -n "${2:-100}" | xargs | sed "s/ /,/g"
 }
 
 # NOTE: Function to log messages
@@ -204,12 +200,7 @@ function catrecursive() {
   done
 }
 
-function aicommitprompt() {
-  # NOTE: printf, not `echo -e` (zsh's echo would interpret backslashes inside the diff)
-  printf '%s %s' "$AI_PROMPT_GIT_COMMIT" "$(git diff --staged)"
-}
-
-incognito() {
+function incognito() {
   if [ -n "$ZSH_VERSION" ]; then
     echo "[incognito] Entering isolated zsh session. Type 'exit' or ctrl-d to return."
     HISTFILE=/dev/null SAVEHIST=0 HISTSIZE=0 \
