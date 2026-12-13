@@ -31,6 +31,32 @@ function dud() {
   fi
 }
 
+function mine() {
+  local target="${1:?Please insert path in first arg}"
+  # Ensure the path exists to avoid confusing errors
+  if [[ ! -e "$target" && ! -L "$target" ]]; then
+    echo "Error: Path '$target' does not exist." >&2
+    return 1
+  fi
+  local u
+  u="$(/usr/bin/id -u)"
+  local g
+  g="$(/usr/bin/id -g)"
+
+  /usr/bin/sudo /bin/chown -R -- "$u:$g" "$target"
+}
+
+function ownto() {
+  local target="${3:?Please insert path in third arg}"
+  if [[ ! -e "$target" && ! -L "$target" ]]; then
+    echo "Error: Path '$target' does not exist." >&2
+    return 1
+  fi
+  local u="${1:?Please insert user in first arg}"
+  local g="${2:?Please insert group in second arg}"
+  /usr/bin/sudo /bin/chown -R -- "$u:$g" "$target"
+}
+
 if cmd_exists yazi; then
   function yazi() {
     # Keep previews in the terminal while Überzug++ uses legacy Hyprland IPC.
