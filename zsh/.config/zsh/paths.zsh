@@ -3,8 +3,6 @@
 # INFO: Add the most common personal binary paths located inside the home folder
 # (these directories are only added if they exist)
 
-export PATH=""
-
 # INFO: Keep $PATH free of duplicates for the whole session (the `path` array is
 # tied to $PATH, so anything appended later by oh-my-zsh/fnm/etc. is deduped too)
 typeset -gU path
