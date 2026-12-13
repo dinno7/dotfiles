@@ -52,6 +52,9 @@ local opts = {
   },
   fold_virt_text_handler = handlePreviewMessage,
   provider_selector = function(bufnr, filetype, buftype)
+    if vim.b[bufnr].treesitter_large_file then
+      return "indent"
+    end
     return { "treesitter", "indent" }
   end,
 }
