@@ -1,6 +1,7 @@
 #! /usr/bin/env bash
 
 set -euo pipefail
+shopt -s nullglob
 
 # INFO: Always work from the repo root, no matter where the script is run from
 cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
@@ -62,67 +63,53 @@ ensure_stow_installed() {
   fi
 }
 
-get_all_modules() {
-  find "${1:-$PWD}" \
-    -maxdepth 1 \
-    -type d \
-    -not -name '.git' -and -not -name '_' \
-    -printf "%P "
+module_is_installed() {
+  case "$1" in
+    hyprland) cmd_exists Hyprland ;;
+    bat) cmd_exists bat || cmd_exists batcat ;;
+    *) cmd_exists "$1" ;;
+  esac
 }
 
-stow_all() {
-  echo_info_bold "Stowing command line tool configuration modules"
-  CMD_MODULES="$(get_all_modules)"
-  for module in $CMD_MODULES; do
-    if cmd_exists "$module"; then
-      stow --target="$HOME" "$module"
-      echo_success "$module stowed successfully"
+stow_modules() {
+  local action="$1" dir module
+  local -a modules=() extra_modules=()
+
+  for dir in */; do
+    module="${dir%/}"
+    [[ "$module" == "_" ]] && continue
+    if [[ "$action" == "-D" ]] || module_is_installed "$module"; then
+      modules+=("$module")
     else
       echo_warn "$module is not installed - [ignored]"
     fi
   done
 
-  if [ -d '_' ]; then
-    echo "---"
-    echo_info_bold "Stowing not command modules"
-    NOT_TOOL_MODULES="$(get_all_modules './_')"
-    # shellcheck disable=SC2086 # intentional word splitting: one arg per module
-    stow --target="$HOME" --dir="./_" $NOT_TOOL_MODULES
-    echo_info "${NOT_TOOL_MODULES// /, } stowed successfully"
+  if (( ${#modules[@]} )); then
+    stow --target="$HOME" "$action" "${modules[@]}"
+    echo_success "Processed modules: ${modules[*]}"
   fi
-}
 
-unstow_all() {
-  echo_info_bold "Unstowing command line tool configuration modules"
-  CMD_MODULES="$(get_all_modules)"
-  for module in $CMD_MODULES; do
-    if cmd_exists "$module"; then
-      stow --target="$HOME" -D "$module"
-      echo_success "$module unstowed successfully"
-    else
-      echo_warn "$module is not installed - [ignored]"
-    fi
+  for dir in _/*/; do
+    module="${dir%/}"
+    extra_modules+=("${module#_/}")
   done
-
-  if [ -d '_' ]; then
-    echo "---"
-    echo_info_bold "Unstowing not command modules"
-    NOT_TOOL_MODULES="$(get_all_modules './_')"
-    # shellcheck disable=SC2086 # intentional word splitting: one arg per module
-    stow --target="$HOME" --dir="./_" -D $NOT_TOOL_MODULES
-    echo_info "${NOT_TOOL_MODULES// /, } unstowed successfully"
+  if (( ${#extra_modules[@]} )); then
+    stow --target="$HOME" --dir="./_" "$action" "${extra_modules[@]}"
+    echo_success "Processed modules: ${extra_modules[*]}"
   fi
 }
 
-install_yay() {
-  local clone_path="/tmp/yay"
-  rm -rf "$clone_path"
+install_yay() (
+  local clone_path
+  clone_path="$(mktemp -d)"
+  trap 'rm -rf -- "$clone_path"' EXIT
   git clone https://aur.archlinux.org/yay.git "$clone_path"
-  (
-    cd "$clone_path"
-    makepkg -si && yay -Y --gendb && yay -Syu --devel && yay -Y --devel --save
-  )
-}
+  cd "$clone_path"
+  makepkg -si
+  yay -Y --gendb
+  yay -Y --devel --save
+)
 
 pkgs=("openssh" "pipewire" "wireplumber" "pipewire-audio" "pipewire-pulse" "pipewire-alsa" "pipewire-jack" "pavucontrol" "alacritty" "zsh" "git" "base" "base-devel" "wget" "curl" "tmux" "sesh-bin" "neovim" "ncdu" "man-db" "man-pages" "less" "vim" "stow" "rsync" "reflector" "starship" "vlc" "vlc-plugins-all" "zoxide" "lazygit" "bat" "btop" "docker" "docker-compose" "docker-buildx" "yazi" "lsd" "ripgrep" "fd" "fzf" "unzip" "unrar" "tree" "tree-sitter-cli" "dnsutils" "netcat" "just" "xclip" "xh" "uv" "obsidian" "jq" "jless" "atuin" "dust" "viddy" "git-delta" "fnm" "fastfetch" "ark" "7zip" "google-chrome" "noto-fonts" "noto-fonts-cjk" "noto-fonts-emoji" "ttf-jetbrains-mono-nerd" "lazydocker" "lazyssh-bin" "lazysql-bin" "throne-bin" "telegram-desktop-bin" "opencode" "localsend-bin" "git-open" "bruno-bin" "visual-studio-code-bin")
 hyprlandPkgs=("wl-clipboard" "cliphist" "grim" "slurp" "hyprshutdown" "hyprland" "noctalia" "socat" "xdg-desktop-portal-hyprland" "hyprpolkitagent" "ly" "mako" "qt5-wayland" "qt6-wayland" "playerctl" "brightnessctl" "nwg-look" "gnome-themes-extra" "qt6ct" "bibata-cursor-theme" "hypridle" "gnome-keyring")
@@ -133,14 +120,13 @@ install_dependencies() {
     sudo reflector --fastest 20 --download-timeout 1 --thread 10 --save /etc/pacman.d/mirrorlist
   fi
 
-  sudo pacman -Syy --noconfirm
-
   if ! cmd_exists yay; then
     echo_info "Installing yay..."
+    sudo pacman -Syu --needed --noconfirm base-devel git
     install_yay
     echo_info "yay installed"
   fi
-  yay -S --needed --noconfirm "${pkgs[@]}"
+  yay -Syu --needed --noconfirm "${pkgs[@]}"
 
   if get_bool "Do you want to install the Hyprland packages?"; then
     yay -S --needed --noconfirm "${hyprlandPkgs[@]}"
@@ -159,13 +145,13 @@ select subcmd in "${subCommands[@]}"; do
   "Stow all")
     ensure_stow_installed
     echo "-----------------"
-    stow_all
+    stow_modules -S
     exit 0
     ;;
   "Unstow all")
     ensure_stow_installed
     echo "-----------------"
-    unstow_all
+    stow_modules -D
     exit 0
     ;;
   "Install Dependencies")
