@@ -1,6 +1,5 @@
 #! /usr/bin/env bash
 
-export ZSH="$HOME/.oh-my-zsh"
 export DEFAULT_USER="${USER:-$(whoami)}"
 export DINNO_ZSH_LOGO="$HOME/.dinno_logo.txt"
 
@@ -62,11 +61,3 @@ export VI_MODE_CURSOR_INSERT=6
 export VI_MODE_CURSOR_OPPEND=0
 export MODE_INDICATOR="%F{white}+%f"
 export INSERT_MODE_INDICATOR="%F{yellow}+%f"
-
-export OMZ_EXTERNAL_PLUGINS=(
-  "Aloxaf/fzf-tab"
-  "jeffreytse/zsh-vi-mode"
-  "zsh-users/zsh-autosuggestions"
-  "MichaelAquilina/zsh-you-should-use"
-  "zdharma-continuum/fast-syntax-highlighting"
-)

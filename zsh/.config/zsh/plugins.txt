@@ -1,0 +1,23 @@
+# Register these completion directories before compinit.
+ohmyzsh/ohmyzsh path:plugins/rust kind:fpath
+ohmyzsh/ohmyzsh path:plugins/golang kind:fpath
+ohmyzsh/ohmyzsh path:plugins/docker-compose kind:fpath
+ohmyzsh/ohmyzsh kind:fpath post:dinno_init_omz_defaults
+
+ohmyzsh/ohmyzsh path:plugins/urltools
+ohmyzsh/ohmyzsh path:plugins/copyfile
+ohmyzsh/ohmyzsh path:plugins/copypath
+
+# fzf-tab must load after compinit and before the widget wrappers.
+Aloxaf/fzf-tab
+jeffreytse/zsh-vi-mode
+zsh-users/zsh-autosuggestions
+MichaelAquilina/zsh-you-should-use kind:defer
+zdharma-continuum/fast-syntax-highlighting kind:defer
+
+ohmyzsh/ohmyzsh path:plugins/git
+ohmyzsh/ohmyzsh path:plugins/npm
+ohmyzsh/ohmyzsh path:plugins/rust
+ohmyzsh/ohmyzsh path:plugins/golang
+ohmyzsh/ohmyzsh path:plugins/docker
+ohmyzsh/ohmyzsh path:plugins/docker-compose

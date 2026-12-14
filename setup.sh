@@ -134,7 +134,7 @@ install_dependencies() {
   fc-cache -fv
 
   # TODO:
-  # install omz
+  # install antidote
   # install tmux tpm
 }
 
