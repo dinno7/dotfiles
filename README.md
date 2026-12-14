@@ -19,14 +19,7 @@ This repository contains a script to manage your dotfiles using symbolic links. 
 - **Alacaritty**: My favorite terminal emulator, you can install it from [here](https://github.com/alacritty/alacritty)
 - **Neovim**: My favorite text editor, install from [here](https://github.com/neovim/neovim)
 - **ZSH**: you should set bash to zsh
-- **Oh-My-Zsh**: install the [OMZ](https://ohmyz.sh/#install) and below 3-party plugins
-  - [fzf-tab](https://github.com/Aloxaf/fzf-tab)
-  - [zsh-vi-mode](https://github.com/jeffreytse/zsh-vi-mode)
-  - [you-should-use](https://github.com/MichaelAquilina/zsh-you-should-use)
-  - [zsh-autosuggestions](https://github.com/zsh-users/zsh-autosuggestions)
-  - [fast-syntax-highlighting](https://github.com/zdharma-continuum/fast-syntax-highlighting)
-
-  (all of them are installed/updated by the `omz_plugin_sync` function, see the Installation section)
+- **Antidote** manages the plugins in `zsh/.config/zsh/plugins.txt`, including the Oh My Zsh components used by the configuration. [Antidote installation](https://antidote.sh/install)
 - **Tmux**: Install from [tmux](https://github.com/tmux/tmux)
 - **TPM**: For apply the tmux configutation and theme correctly, you should install [TPM](https://github.com/tmux-plugins/tpm) and then run `<C-I>` to install tmux packages, Please note that you should install tpm in `~/.config/tmux/plugins/tpm`
 - **wl-clipboard(wayland) or xclip(xorg)**: for copy & paste support in terminal
@@ -80,10 +73,12 @@ sudo pacman -S stow
 
 Then stow or unstow
 
-3. **Install omz additional plugins**
+3. **Install Antidote and start a new Zsh session**
 
-just run the blow command:
+Install the `zsh-antidote` package or clone Antidote into `~/.antidote`.
 
 ```bash
-omz_plugin_sync
+git clone --depth=1 https://github.com/mattmc3/antidote.git ~/.antidote
 ```
+
+Antidote installs the listed plugins on the first launch and generates a cached loader. Run `antidote update` to update the managed repositories.

@@ -169,29 +169,6 @@ function viddown() {
   yt-dlp "${ytdlp_args[@]}" "$URL"
 }
 
-function omz_plugin_sync {
-  echo "Syncing 3-party's oh-my-zsh plugins"
-  for plugin in "${OMZ_EXTERNAL_PLUGINS[@]}"; do
-    echo "---------- Syncing $plugin ----------"
-    omz_plugin_get "$plugin"
-    echo
-  done
-}
-
-function omz_plugin_get {
-  local repo_path="${1}"
-  local project="${repo_path##*/}"
-  local project_path="$ZSH_CUSTOM/plugins/$project"
-
-  if [ -d "${project_path}" ]; then
-    echo "Updating ${repo_path}..."
-    git -C "${project_path}" pull
-  else
-    echo "Installing ${repo_path}..."
-    git clone "https://github.com/${repo_path}" "${project_path}"
-  fi
-}
-
 function catrecursive() {
   local p="${1-$PWD}"
   find "$p" -type f -print0 | while IFS= read -r -d '' f; do
