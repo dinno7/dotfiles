@@ -22,7 +22,8 @@ if [[ -z "$SSH_AUTH_SOCK" && -n "$XDG_RUNTIME_DIR" && -S "$XDG_RUNTIME_DIR/ssh-a
   export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 fi
 
-# export ATUIN_HOME="$XDG_CONFIG_HOME/atuin"
+export ATUIN_HOME="$XDG_DATA_HOME/atuin"
+export ATUIN_CONFIG_DIR="$XDG_CONFIG_HOME/atuin"
 export GOPATH="$XDG_DATA_HOME/go"
 export RUSTUP_HOME="$XDG_DATA_HOME/rustup"
 export CARGO_HOME="$XDG_DATA_HOME/cargo"

@@ -1,0 +1,40 @@
+# --- Search & Filtering ---
+search_mode = "fuzzy"
+filter_mode = "global"
+filter_mode_shell_up_key_binding = "session" # Up arrow stays local to current shell/pane
+workspaces = true                            # Auto-enables git-repo filtering when inside a repo
+
+# --- Vim Mode ---
+keymap_mode = "vim-insert" # Start typing immediately; press Esc for normal mode
+# keymap_mode = "auto"                       # Alternative: match your shell's current vi-mode
+
+
+# --- UI & Layout ---
+style = "compact"
+inline_height = 20  # Keeps terminal context visible (great in split panes)
+show_help = true    # Removes the top keybind hint bar once you know the keys
+show_preview = true # Shows full multi-line commands at the bottom
+invert = false      # Put search bar at bottom (set true for fzf-style top bar)
+
+# --- Safety & Behavior ---
+enter_accept = false     # Enter puts command on prompt to edit; set true to run immediately
+secrets_filter = true    # Keeps tokens/API keys out of history
+update_check = false     # Disables background update checks
+ctrl_n_shortcuts = false # Use Ctrl+1..9 instead of Alt+1..9 if your WM/mux uses Alt
+
+[keymap_cursor]
+vim_insert = "blink-bar"
+vim_normal = "steady-block"
+
+# --- Custom Vim Keybindings (Atuin 18.23+) ---
+# Note: Defining [keymap.*] replaces the legacy [keys] table.
+[keymap.vim-normal]
+"q" = "exit"                 # Quit without running
+"y" = "copy"                 # Yank selected command to clipboard
+"x" = "delete"               # Delete selected history entry
+"ctrl-j" = "select-next"
+"ctrl-k" = "select-previous"
+
+[keymap.vim-insert]
+"ctrl-j" = "select-next"
+"ctrl-k" = "select-previous"
