@@ -15,3 +15,31 @@ fi
 # NOTE: load main parts
 # envs load again to do not overwritten with other apps
 sourcefiles "$DINNO_ZSH_DIR/dynamic_envs.zsh" "$DINNO_ZSH_DIR/functions.zsh" "$DINNO_ZSH_DIR/aliases.zsh" "$DINNO_ZSH_DIR/setup_tools.zsh"
+
+# INFO: Bind after Oh My Zsh and zsh-vi-mode select their keymaps.
+autoload -Uz edit-command-line
+zle -N edit-command-line
+for keymap in emacs viins vicmd; do
+  bindkey -M "$keymap" '\ee' edit-command-line
+  bindkey -M "$keymap" '\eq' push-line-or-edit
+done
+unset keymap
+
+_accept-or-complete() {
+  if [[ -n "$POSTDISPLAY" ]]; then
+    zle autosuggest-accept
+  else
+    zle fzf-tab-complete
+  fi
+}
+zle -N _accept-or-complete
+
+completion_widget=fzf-tab-complete
+if [[ -n "${widgets[fzf - completion]}" ]]; then
+  completion_widget=fzf-completion
+fi
+for keymap in emacs viins; do
+  bindkey -M "$keymap" '^@' "$completion_widget"
+  bindkey -M "$keymap" '^I' _accept-or-complete
+done
+unset keymap completion_widget
