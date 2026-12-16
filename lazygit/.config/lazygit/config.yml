@@ -36,6 +36,7 @@ keybinding:
     diffingMenu: "~"
   files:
     collapseAll: W
+    expandAll: E
 
 customCommands:
   - key: "G"

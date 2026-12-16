@@ -9,6 +9,11 @@ return {
         width = 0,
         height = 0,
         border = "none", -- optional: removes the floating window border
+        on_buf = function(win)
+          -- Override global split navigation so these keys reach LazyGit.
+          vim.keymap.set("t", "<C-j>", "<C-j>", { buffer = win.buf })
+          vim.keymap.set("t", "<C-k>", "<C-k>", { buffer = win.buf })
+        end,
       },
     },
     bigfile = { enabled = true },
