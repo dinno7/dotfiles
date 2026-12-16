@@ -1,4 +1,5 @@
 # Register these completion directories before compinit.
+ohmyzsh/ohmyzsh path:plugins/ufw kind:fpath
 ohmyzsh/ohmyzsh path:plugins/rust kind:fpath
 ohmyzsh/ohmyzsh path:plugins/golang kind:fpath
 ohmyzsh/ohmyzsh path:plugins/docker-compose kind:fpath
