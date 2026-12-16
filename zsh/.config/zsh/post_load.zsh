@@ -51,5 +51,6 @@ fi
 for keymap in emacs viins; do
   bindkey -M "$keymap" '^@' "$completion_widget"
   bindkey -M "$keymap" '^I' _accept-or-complete
+  bindkey -M "$keymap" '\ea' end-of-line
 done
 unset keymap completion_widget
