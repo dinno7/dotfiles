@@ -29,6 +29,16 @@ if cmd_exists batcat || cmd_exists bat; then
   fi
 fi
 
+# INFO: ssh agent socket path
+if [[ -z "$SSH_AUTH_SOCK" && -n "$XDG_RUNTIME_DIR" && -S "$XDG_RUNTIME_DIR/ssh-agent.socket" ]]; then
+  export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
+fi
+
+# INFO: Pick the newest installed NDK (zsh glob: dirs only, sorted by name, last one)
+_ndk_latest=("$ANDROID_HOME"/ndk/*(N/on[-1]))
+[ -n "$_ndk_latest" ] && export NDK_HOME="$_ndk_latest"
+unset _ndk_latest
+
 if cmd_exists fzf; then
   alias -g F='| fzf'
   export FZF_BASE="${commands[fzf]:h}"

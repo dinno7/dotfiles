@@ -1,13 +1,10 @@
 #! /usr/bin/env bash
 
-# NOTE: Load pre
+# INFO: Pre load hook
 source "$DINNO_ZSH_DIR/pre_load.zsh"
 
-# NOTE: Load zsh-related tools
-autoload -U add-zsh-hook
-autoload -Uz zmv
-
+# INFO: Load plugins
 source "$DINNO_ZSH_DIR/plugins.zsh"
 
-# NOTE: after load hook
-sourcefiles "$DINNO_ZSH_DIR/after_load.zsh"
+# INFO: Post load hook
+sourcefiles "$DINNO_ZSH_DIR/post_load.zsh"

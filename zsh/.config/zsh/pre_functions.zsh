@@ -34,7 +34,7 @@ function cmd_exists() {
   command -v "$1" >/dev/null 2>&1
 }
 
-capitalize_word() {
+function capitalize_word() {
   local word="${1?Please pass the word in first argument}"
   # NOTE: pure-zsh (no subshell/tr): upper-case the first char, keep the rest
   echo "${(U)word:0:1}${word:1}"

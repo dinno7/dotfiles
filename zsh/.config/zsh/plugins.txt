@@ -11,7 +11,7 @@ ohmyzsh/ohmyzsh path:plugins/copypath
 # fzf-tab must load after compinit and before the widget wrappers.
 Aloxaf/fzf-tab
 jeffreytse/zsh-vi-mode
-zsh-users/zsh-autosuggestions
+zsh-users/zsh-autosuggestions kind:defer
 MichaelAquilina/zsh-you-should-use kind:defer
 zdharma-continuum/fast-syntax-highlighting kind:defer
 

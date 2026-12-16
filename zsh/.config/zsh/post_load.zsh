@@ -12,7 +12,7 @@ if [ -n "$TMUX" ]; then
   fi
 fi
 
-# NOTE: load main parts
+# INFO: load main parts
 # envs load again to do not overwritten with other apps
 sourcefiles "$DINNO_ZSH_DIR/dynamic_envs.zsh" "$DINNO_ZSH_DIR/functions.zsh" "$DINNO_ZSH_DIR/aliases.zsh" "$DINNO_ZSH_DIR/setup_tools.zsh"
 

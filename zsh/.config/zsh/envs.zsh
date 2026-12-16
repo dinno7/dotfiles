@@ -3,12 +3,12 @@
 export DEFAULT_USER="${USER:-$(whoami)}"
 export DINNO_ZSH_LOGO="$HOME/.dinno_logo.txt"
 
-# Locale settings
+# INFO: Locale settings
 export LANG="en_US.UTF-8"     # Sets default locale for all categories
 export LC_ALL="en_US.UTF-8"   # Overrides all other locale settings
 export LC_CTYPE="en_US.UTF-8" # Controls character classification and case conversion
 
-# XDG Base directory specification
+# INFO: XDG Base directory specification
 export XDG_CACHE_HOME="$HOME/.cache"       # Cache files
 export XDG_CONFIG_HOME="$HOME/.config"     # Config files
 export XDG_BIN_HOME="$HOME/.local/bin"     # Binary files
@@ -16,11 +16,6 @@ export XDG_DATA_HOME="$HOME/.local/share"  # Application data
 export XDG_STATE_HOME="$HOME/.local/state" # Logs and state files
 
 export STARSHIP_CONFIG="$XDG_CONFIG_HOME/starship/starship.toml"
-
-if [[ -z "$SSH_AUTH_SOCK" && -n "$XDG_RUNTIME_DIR" && -S "$XDG_RUNTIME_DIR/ssh-agent.socket" ]]; then
-  export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
-fi
-
 export ATUIN_HOME="$XDG_DATA_HOME/atuin"
 export ATUIN_CONFIG_DIR="$XDG_CONFIG_HOME/atuin"
 export GOPATH="$XDG_DATA_HOME/go"
@@ -36,12 +31,8 @@ export NVIM_DATA_DIR="$XDG_DATA_HOME/nvim"
 export YAZI_CONFIG_HOME="$XDG_CONFIG_HOME/yazi"
 export JAVA_HOME=/opt/android-studio/jbr
 export ANDROID_HOME="$HOME/Android/Sdk"
-# INFO: Pick the newest installed NDK (zsh glob: dirs only, sorted by name, last one)
-_ndk_latest=("$ANDROID_HOME"/ndk/*(N/on[-1]))
-[ -n "$_ndk_latest" ] && export NDK_HOME="$_ndk_latest"
-unset _ndk_latest
 
-# Password manager
+# INFO: Password manager
 export PASSWORD_STORE_DIR="$XDG_DATA_HOME/pass"
 export PASSWORD_STORE_GENERATED_LENGTH="64"
 
