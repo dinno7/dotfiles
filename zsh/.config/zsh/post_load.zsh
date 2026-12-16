@@ -27,12 +27,22 @@ unset keymap
 
 _accept-or-complete() {
   if [[ -n "$POSTDISPLAY" ]]; then
-    zle autosuggest-accept
+    # Deferred plugins can wrap the word movement twice and duplicate the hint.
+    _zsh_autosuggest_widget_partial_accept .emacs-forward-word
   else
     zle fzf-tab-complete
   fi
 }
 zle -N _accept-or-complete
+
+# Fast Syntax Highlighting rebuilds the regions after Tab accepts a word.
+_restore-suggestion-highlight() {
+  (($+functions[_zsh_autosuggest_highlight_apply])) || return 0
+  _zsh_autosuggest_highlight_reset
+  _zsh_autosuggest_highlight_apply
+}
+autoload -Uz add-zle-hook-widget
+add-zle-hook-widget line-pre-redraw _restore-suggestion-highlight
 
 completion_widget=fzf-tab-complete
 if [[ -n "${widgets[fzf - completion]}" ]]; then
