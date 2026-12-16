@@ -182,7 +182,13 @@ hl.bind(secondMod .. " + bracketright", hl.dsp.window.move({ workspace = "e+1" }
 hl.bind(secondMod .. " + bracketleft", hl.dsp.window.move({ workspace = "e-1" }))
 
 -- Take screenshot
-hl.bind(secondMod .. " + S", hl.dsp.exec_cmd('region=$(slurp -d) && grim -g "$region" - | wl-copy'))
+-- hl.bind(secondMod .. " + S", hl.dsp.exec_cmd('region=$(slurp -d) && grim -g "$region" - | wl-copy'))
+hl.bind(
+	secondMod .. " + S",
+	hl.dsp.exec_cmd(
+		"noctalia msg screenshot-region --freeze-screen --annotate --confirm-region --remember-last-region --no-show-cursor --no-skip-annotate-on-copy-save"
+	)
+)
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
