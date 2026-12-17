@@ -19,18 +19,29 @@ return {
     bigfile = { enabled = true },
     input = { enabled = true },
     picker = { enabled = true },
-    zen = { enabled = true },
+    zen = {
+      enabled = true,
+      center = true,
+      toggles = {
+        dim = true,
+        git_signs = true,
+        mini_diff_signs = true,
+        diagnostics = false,
+        inlay_hints = true,
+      },
+    },
     lazygit = { enabled = true },
+    gh = { enabled = true },
+    indent = { enabled = true },
+    scroll = { enabled = true },
+    quickfile = { enabled = true },
     -- dashboard = { enabled = true },
     -- explorer = { enabled = true },
-    -- indent = { enabled = true },
     -- notifier = {
     --   enabled = true,
     --   timeout = 3000,
     -- },
-    -- quickfile = { enabled = true },
     -- scope = { enabled = true },
-    -- scroll = { enabled = true },
     -- statuscolumn = { enabled = true },
     -- words = { enabled = true },
     -- styles = {
@@ -104,8 +115,36 @@ return {
       end,
       desc = "Git Log File",
     },
+    {
+      "<leader>pr",
+      function()
+        Snacks.picker.gh_pr()
+      end,
+      desc = "GitHub Pull Requests (open)",
+    },
+    {
+      "<leader>pR",
+      function()
+        Snacks.picker.gh_pr { state = "all" }
+      end,
+      desc = "GitHub Pull Requests (all)",
+    },
+    {
+      "<leader>pd",
+      function()
+        Snacks.picker.gh_diff { pr = 123 }
+      end,
+      desc = "View PR diff",
+    },
 
     -- Grep
+    {
+      "<leader>s/",
+      function()
+        Snacks.picker.search_history()
+      end,
+      desc = "Search History",
+    },
     {
       "<leader>sb",
       function()
