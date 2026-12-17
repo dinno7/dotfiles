@@ -4,5 +4,20 @@
     "prefix": ["cl", "ll", "pr", "log", "echo"],
     "body": "println!(\"💀 $1 > {:#?$2}\", $3);$0",
     "description": "Print variable using println! with debug formatting"
+  },
+  "Enum declaration": {
+    "prefix": ["tye"],
+    "body": ["enum $1 {\n$0\n}"],
+    "description": "Declare new enum"
+  },
+  "Struct declaration": {
+    "prefix": ["tys"],
+    "body": ["struct $1 {\n$0\n}"],
+    "description": "Declare new struct"
+  },
+  "Trait declaration": {
+    "prefix": ["tyt", "tyi"],
+    "body": ["trait $1 {\n$0\n}"],
+    "description": "Declare new trait"
   }
 }
