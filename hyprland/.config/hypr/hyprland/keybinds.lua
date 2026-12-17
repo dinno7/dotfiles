@@ -197,11 +197,8 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 -- Submaps
 --
 -- Resizing
-hl.bind(secondMod .. " + R", function()
-	hl.dispatch(hl.dsp.exec_cmd("notify-send -t 2000 'Resize Mode Active'"))
-	hl.dispatch(hl.dsp.submap("󰆾"))
-end)
-hl.define_submap("󰆾", function()
+hl.bind(secondMod .. " + R", hl.dsp.submap("Resize"))
+hl.define_submap("Resize", function()
 	-- Resize right (increase width)
 	hl.bind("l", hl.dsp.window.resize({ x = 10, y = 0, relative = true }), { repeating = true })
 
@@ -239,9 +236,9 @@ local function powerCmd(action)
 	)
 end
 
-hl.bind(secondMod .. " + P", hl.dsp.submap("⏻"))
+hl.bind(secondMod .. " + P", hl.dsp.submap("Power"))
 
-hl.define_submap("⏻", function()
+hl.define_submap("Power", function()
 	-- sleep
 	hl.bind("s", function()
 		hl.dispatch(hl.dsp.exec_cmd("systemctl suspend"))
@@ -262,9 +259,9 @@ hl.define_submap("⏻", function()
 end)
 
 -- wallpaper binds
-hl.bind(secondMod .. " + W", hl.dsp.submap(""))
+hl.bind(secondMod .. " + W", hl.dsp.submap("Wallpaper"))
 
-hl.define_submap("", function()
+hl.define_submap("Wallpaper", function()
 	-- next wallpaper
 	hl.bind("l", hl.dsp.exec_cmd("noctalia msg wallpaper-next"))
 
