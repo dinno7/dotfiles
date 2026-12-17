@@ -78,6 +78,21 @@ if cmd_exists yazi; then
   }
 fi
 
+function noctalia-sync() {
+  local target="$HOME/dotfiles/noctalia/.config/noctalia/config.toml" tmp
+
+  # Noctalia reads the current config during export.
+  tmp="$(mktemp -- "$target.XXXXXX")" || return
+  {
+    noctalia config export merged --credentials omit >"$tmp" || return
+    noctalia config validate "$tmp" || return
+    command mv -fT -- "$tmp" "$target" || return
+    print -r -- "Synced Noctalia config to $target"
+  } always {
+    command rm -f -- "$tmp"
+  }
+}
+
 if cmd_exists bw; then
   function bwunlock() {
     if [ -z "$BW_MASTER_PASSWORD" ]; then
