@@ -68,7 +68,12 @@ hl.config({
 		layout = "scrolling", -- dwindle, master, scrolling, monocle
 		-- Gaps and border
 		gaps_in = 2,
-		gaps_out = 1,
+		gaps_out = {
+			top = 4,
+			bottom = 2,
+			right = 2,
+			left = 2,
+		},
 		gaps_workspaces = 50,
 
 		border_size = 1,
@@ -89,16 +94,12 @@ hl.config({
 		},
 	},
 	decoration = {
-		-- 2 = circle, higher = squircle, 4 = very obvious squircle
-		-- Fuck clearly visible squircles. 100% Apple brainrot.
-		-- rounding_power = 2.5,
-		-- rounding = 18,
 		rounding = 3,
-		rounding_power = 5,
+		rounding_power = 2.5,
 
 		-- Change transparency of focused and unfocused windows
-		active_opacity = 0.9,
-		inactive_opacity = 0.9,
+		active_opacity = 0.97,
+		inactive_opacity = 0.94,
 
 		blur = {
 			enabled = true,
@@ -108,7 +109,7 @@ hl.config({
 			size = 10,
 			passes = 3,
 			brightness = 1,
-			noise = 0.05,
+			noise = 0.02,
 			contrast = 0.89,
 			vibrancy = 0.5,
 			vibrancy_darkness = 0.5,
@@ -190,7 +191,7 @@ hl.animation({
 	enabled = true,
 	speed = 3,
 	bezier = "emphasizedDecel",
-	style = "popin 80%",
+	style = "popin 93%",
 })
 hl.animation({
 	leaf = "fadeIn",
@@ -203,7 +204,7 @@ hl.animation({
 	enabled = true,
 	speed = 2,
 	bezier = "emphasizedDecel",
-	style = "popin 90%",
+	style = "popin 93%",
 })
 hl.animation({
 	leaf = "fadeOut",

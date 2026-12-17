@@ -1,13 +1,15 @@
 [accessibility]
-ui_scale = 0.85000000521540642
+ui_scale = 0.8500000052154064
 
 [bar.default]
-background_opacity = 0.4999999888241291
+background_opacity = 0.8
+border = "outline_variant"
+border_width = 1.0
 capsule = true
 capsule_opacity = 0.0
-capsule_padding = 2.0
-capsule_radius = 3
-capsule_thickness = 0.74999998696148396
+capsule_padding = 4.0
+capsule_radius = 4
+capsule_thickness = 0.749999986961484
 center = [ "group:g1", "notifications" ]
 end = [
     "media",
@@ -22,15 +24,16 @@ end = [
     "session"
 ]
 font_family = "JetBrainsMonoNL Nerd Font Propo"
-font_weight = 400
-margin_edge = 1
-margin_ends = 1
-radius = 0
+font_weight = 500
+margin_edge = 0
+margin_ends = 16
+padding = 6
+radius = 7
 scale = 1.0000000074505806
 shadow = false
 start = [ "workspaces", "group:g6", "group:g5", "hypr_submap_2" ]
-thickness = 24
-widget_spacing = 4
+thickness = 30
+widget_spacing = 5
 
     [[bar.default.capsule_group]]
     accordion = false
@@ -144,7 +147,7 @@ widget_order = [ "desktop-widget-0000000000000008" ]
     box_height = 32.0
     box_width = 32.0
     cx = 1581.2591552734375
-    cy = 979.16668701171875
+    cy = 979.1666870117188
     output = "eDP-1"
     placement_height = 1000.0
     placement_width = 1600.0
@@ -160,17 +163,14 @@ widget_order = [ "desktop-widget-0000000000000008" ]
 
 [dock]
 auto_hide = true
-cross_axis_padding = 0
+cross_axis_padding = 3
 enabled = true
 icon_size = 34
-inactive_opacity = 0.68999998457729816
+inactive_opacity = 0.6899999845772982
 item_spacing = 0
 main_axis_padding = 10
-margin_edge = 10
-radius = 0
-radius_bottom_left = 7
-radius_bottom_right = 7
-radius_top_right = 7
+margin_edge = 6
+radius = 7
 reserve_space = false
 
 [idle]
@@ -244,7 +244,7 @@ widget_order = [
     [lockscreen_widgets.widget."lockscreen-login-box@DP-2"]
     box_height = 196.0
     box_width = 810.0
-    cx = 800.00006103515625
+    cx = 800.0000610351562
     cy = 818.0
     output = "DP-2"
     placement_height = 1000.0
@@ -303,7 +303,7 @@ widget_order = [
     box_height = 196.0
     box_width = 810.0
     cx = 800.0
-    cy = 817.99993896484375
+    cy = 817.9999389648438
     output = "eDP-2"
     placement_height = 1000.0
     placement_width = 1600.0
@@ -330,7 +330,8 @@ widget_order = [
 
 [nightlight]
 enabled = true
-temperature_night = 4600
+force = false
+temperature_night = 4700
 
 [plugin_settings."davemhammer/obsidian"]
 daily_folder = "daily"
@@ -345,21 +346,22 @@ target_lang = "fa"
 enabled = [
     "noctalia/translator",
     "davemhammer/obsidian",
-    "crian/screenshot-menu",
     "noctalia/notes",
     "noctalia/bitwarden",
-    "k4n4t4/hypr-submap"
+    "k4n4t4/hypr-submap",
+    "omerfuyar/screen-control",
+    "crian/screenshot-menu"
 ]
 
 [shell]
 clipboard_auto_paste = "ctrl_v"
 clipboard_history_max_entries = 500
-corner_radius_scale = 0.40000000596046448
+corner_radius_scale = 0.4000000059604645
 font_family = "JetBrainsMono Nerd Font Propo"
 settings_window_translucent = true
 
     [shell.animation]
-    speed = 0.95000001415610313
+    speed = 0.9500000141561031
 
     [shell.keyboard_layout.custom_labels]
     "English (US)" = "En"
@@ -375,7 +377,7 @@ settings_window_translucent = true
     transparency_mode = "glass"
 
     [shell.screen_corners]
-    enabled = true
+    enabled = false
 
     [shell.screenshot]
     annotate = true
@@ -414,6 +416,7 @@ directory = "$HOME/Pictures/Wallpapers"
 enabled = false
 
 [widget.clock]
+color = "primary"
 format = "{:%H:%M:%S}"
 timezone = "Asia/Tehran"
 
@@ -464,4 +467,4 @@ hide_inactive = true
 type = "davemhammer/obsidian:status"
 
 [widget.workspaces]
-occupied_color = "outline_variant"
+occupied_color = "secondary"
