@@ -20,6 +20,14 @@ alias -g NUL='>/dev/null 2>&1'
 
 # NOTE: -- Conditional aliases --
 
+if cmd_exists gh dash; then
+  alias gh-dash="gh dash"
+fi
+
+if cmd_exists gh-dash; then
+  alias ghd="gh-dash"
+fi
+
 if cmd_exists zmv; then
   alias zcp='zmv -C'
   alias zln='zmv -L'
