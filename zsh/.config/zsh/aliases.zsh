@@ -10,7 +10,7 @@ alias rm="rm -iv"
 alias rd="rm -riv"
 alias rmdir="rmdir -v"
 alias grep="grep --color=auto"
-alias src='source $HOME/.zshrc'
+alias src='exec zsh'
 alias v='$EDITOR'
 alias vc='$EDITOR $DINNO_NVIM_DIR'
 alias zs='$EDITOR $DINNO_ZSH_DIR/main.zsh'
