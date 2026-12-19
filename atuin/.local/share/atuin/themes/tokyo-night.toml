@@ -1,0 +1,20 @@
+[theme]
+name = "tokyo-night"
+parent = "default"
+
+[colors]
+AlertInfo = "#73daca"
+AlertWarn = "#e0af68"
+AlertError = "#f7768e"
+Annotation = "#787c99"
+Base = "#c0caf5"
+Guidance = "#7aa2f7"
+Important = "#ff9e64"
+Title = "#bb9af7"
+Muted = "#a9b1d6"
+SyntaxCommand = "#7dcfff"
+SyntaxFlag = "#bb9af7"
+SyntaxString = "#9ece6a"
+SyntaxVariable = "#e0af68"
+SyntaxOperator = "#89ddff"
+SyntaxComment = "#787c99"

@@ -43,6 +43,9 @@ secrets_filter = true    # Keeps tokens/API keys out of history
 update_check = false     # Disables background update checks
 ctrl_n_shortcuts = false # Use Ctrl+1..9 instead of Alt+1..9 if your WM/mux uses Alt
 
+[theme]
+name = "tokyo-night"
+
 [keymap_cursor]
 vim_insert = "blink-bar"
 vim_normal = "steady-block"
