@@ -55,7 +55,11 @@ vim_normal = "steady-block"
 "x" = "delete"               # Delete selected history entry
 "ctrl-j" = "select-next"
 "ctrl-k" = "select-previous"
+"alt-j" = "select-next"
+"alt-k" = "select-previous"
 
 [keymap.vim-insert]
 "ctrl-j" = "select-next"
 "ctrl-k" = "select-previous"
+"alt-j" = "select-next"
+"alt-k" = "select-previous"
