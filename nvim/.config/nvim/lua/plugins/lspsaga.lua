@@ -41,7 +41,7 @@ return {
         project_max_width = 0.5,
         project_max_height = 0.5,
         keys = {
-          quit = { "q", "<ESC>" },
+          quit = "<ESC>",
           exec = "<CR>",
           select = "space",
         },
