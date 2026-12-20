@@ -67,6 +67,7 @@ module_is_installed() {
   case "$1" in
   hyprland) cmd_exists Hyprland ;;
   bat) cmd_exists bat || cmd_exists batcat ;;
+  gh-dash) cmd_exists gh-dash || { cmd_exists gh && [[ -x "${XDG_DATA_HOME:-$HOME/.local/share}/gh/extensions/gh-dash/gh-dash" ]]; } ;;
   *) cmd_exists "$1" ;;
   esac
 }
@@ -114,7 +115,11 @@ install_yay() (
 pkgs=("openssh" "pipewire" "wireplumber" "pipewire-audio" "pipewire-pulse" "pipewire-alsa" "pipewire-jack" "pavucontrol" "alacritty" "zsh" "zsh-antidote" "git" "gh" "base" "base-devel" "wget" "curl" "tmux" "sesh-bin" "neovim" "ncdu" "man-db" "man-pages" "less" "vim" "stow" "rsync" "reflector" "starship" "vlc" "vlc-plugins-all" "zoxide" "lazygit" "bat" "btop" "docker" "docker-compose" "docker-buildx" "yazi" "lsd" "ripgrep" "fd" "fzf" "unzip" "unrar" "tree" "tree-sitter-cli" "dnsutils" "netcat" "just" "xclip" "xh" "uv" "obsidian" "jq" "jless" "atuin" "dust" "viddy" "git-delta" "diffnav" "fnm" "fastfetch" "ark" "7zip" "google-chrome" "noto-fonts" "noto-fonts-cjk" "noto-fonts-emoji" "ttf-jetbrains-mono-nerd" "lazydocker" "lazyssh-bin" "lazysql-bin" "throne-bin" "telegram-desktop-bin" "opencode" "localsend-bin" "git-open" "bruno-bin" "visual-studio-code-bin")
 hyprlandPkgs=("hyprland" "noctalia" "wl-clipboard" "cliphist" "grim" "slurp" "hyprshutdown" "socat" "xdg-desktop-portal-hyprland" "hyprpolkitagent" "ly" "mako" "qt5-wayland" "qt6-wayland" "playerctl" "brightnessctl" "nwg-look" "gnome-themes-extra" "qt6ct" "bibata-cursor-theme" "hypridle" "gnome-keyring" "bluez" "bluez-utils")
 install_dependencies() {
-  if get_bool "Do you want update mirrors?"; then
+  if [[ ! -f /etc/arch-release ]]; then
+    echo_error "Automatic dependency installation requires Arch Linux."
+    return 1
+  fi
+  if cmd_exists reflector && get_bool "Do you want update mirrors?"; then
     echo_info "Getting the 20 fastest mirrors..."
     sudo cp /etc/pacman.d/mirrorlist /etc/pacman.d/mirrorlist.bak
     sudo reflector --fastest 20 --download-timeout 1 --thread 10 --save /etc/pacman.d/mirrorlist
@@ -131,7 +136,7 @@ install_dependencies() {
   if get_bool "Do you want to install the Hyprland packages?"; then
     yay -S --needed --noconfirm "${hyprlandPkgs[@]}"
   fi
-  fc-cache -fv
+  fc-cache
 
   # TODO:
   # install antidote
@@ -146,6 +151,11 @@ select subcmd in "${subCommands[@]}"; do
     ensure_stow_installed
     echo "-----------------"
     stow_modules -S
+    if cmd_exists bat; then
+      bat cache --build
+    elif cmd_exists batcat; then
+      batcat cache --build
+    fi
     exit 0
     ;;
   "Unstow all")
