@@ -1,4 +1,4 @@
-#! /usr/bin/env bash
+#!/usr/bin/env zsh
 
 # INFO: Set starship
 if cmd_exists starship; then
@@ -12,7 +12,12 @@ fi
 
 # INFO: Set up fzf key bindings and fuzzy completion
 if cmd_exists fzf; then
-  eval "$(fzf --zsh)"
+  if [[ ${commands[fzf]:A} == /usr/bin/fzf && -r /usr/share/fzf/key-bindings.zsh && -r /usr/share/fzf/completion.zsh ]]; then
+    source /usr/share/fzf/key-bindings.zsh
+    source /usr/share/fzf/completion.zsh
+  else
+    eval "$(fzf --zsh)"
+  fi
 fi
 
 # INFO: Atuin defaults to / for history search in vi normal mode.
@@ -32,6 +37,6 @@ if cmd_exists fnm; then
 fi
 
 # INFO: Set up just completion
-if cmd_exists just; then
+if cmd_exists just && [[ -z "${_comps[just]}" ]]; then
   eval "$(just --completions zsh)"
 fi

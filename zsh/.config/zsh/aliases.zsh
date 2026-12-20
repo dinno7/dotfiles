@@ -1,4 +1,4 @@
-#! /usr/bin/env bash
+#!/usr/bin/env zsh
 
 alias c="clear"
 alias cls="clear"
@@ -20,12 +20,11 @@ alias -g NUL='>/dev/null 2>&1'
 
 # NOTE: -- Conditional aliases --
 
-if cmd_exists gh dash; then
-  alias gh-dash="gh dash"
-fi
-
 if cmd_exists gh-dash; then
   alias ghd="gh-dash"
+elif cmd_exists gh && [[ -x "$XDG_DATA_HOME/gh/extensions/gh-dash/gh-dash" ]]; then
+  alias gh-dash="gh dash"
+  alias ghd="gh dash"
 fi
 
 if cmd_exists zmv; then
@@ -38,7 +37,7 @@ if cmd_exists git; then
   alias gplo="git pull origin"
 fi
 
-if cmd_exists wl-copy; then
+if [[ -n "$WAYLAND_DISPLAY" ]] && cmd_exists wl-copy; then
   alias cpc="wl-copy -n"
   alias -g C="| wl-copy -n"
 elif cmd_exists xclip; then
@@ -126,13 +125,13 @@ fi
 # Get public IP addresses
 if cmd_exists xh; then
   alias myipshow='xh --body http://ip-api.com/json'
-  alias myip='xh --body --pretty=all http://ip-api.com/json | grep -Pv "query.+"'
+  alias myip='xh --body http://ip-api.com/line/?fields=query'
 elif cmd_exists curl; then
-  alias myipshow='curl -s http://ip-api.com/line'
-  alias myip='curl -s http://ip-api.com/line | grep -P --invert-match --line-buffered "(\b25[0-5]|\b2[0-4][0-9]|\b[01]?[0-9][0-9]?)(\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}"'
+  alias myipshow='curl -fsS http://ip-api.com/line'
+  alias myip='curl -fsS http://ip-api.com/line/?fields=query'
 elif cmd_exists wget; then
   alias myipshow='wget -qO- http://ip-api.com/line'
-  alias myip='wget -qO- http://ip-api.com/line | grep -P --invert-match --line-buffered "(\b25[0-5]|\b2[0-4][0-9]|\b[01]?[0-9][0-9]?)(\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)){3}"'
+  alias myip='wget -qO- http://ip-api.com/line/?fields=query'
 fi
 
 if cmd_exists kubectl; then

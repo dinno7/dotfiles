@@ -1,4 +1,4 @@
-#! /usr/bin/env bash
+#!/usr/bin/env zsh
 
 if cmd_exists nvim || cmd_exists vim; then
   if cmd_exists nvim; then
@@ -34,8 +34,8 @@ if [[ -z "$SSH_AUTH_SOCK" && -n "$XDG_RUNTIME_DIR" && -S "$XDG_RUNTIME_DIR/ssh-a
   export SSH_AUTH_SOCK="$XDG_RUNTIME_DIR/ssh-agent.socket"
 fi
 
-# INFO: Pick the newest installed NDK (zsh glob: dirs only, sorted by name, last one)
-_ndk_latest=("$ANDROID_HOME"/ndk/*(N/on[-1]))
+# INFO: Pick the newest installed NDK (zsh glob: dirs only, sorted numerically by version, last one)
+_ndk_latest=("$ANDROID_HOME"/ndk/*(N/nOn[1]))
 [ -n "$_ndk_latest" ] && export NDK_HOME="$_ndk_latest"
 unset _ndk_latest
 
@@ -46,20 +46,20 @@ if cmd_exists fzf; then
   # INFO: Clipboard sink used by the fzf `ctrl-y` binds (prefer Wayland-native)
   if cmd_exists wl-copy && [ -n "$WAYLAND_DISPLAY" ]; then
     _fzf_clip="wl-copy"
-  elif cmd_exists xclip; then
+  elif [[ -n "$DISPLAY" ]] && cmd_exists xclip; then
     _fzf_clip="xclip -sel clip"
   else
     _fzf_clip="cat >/dev/null"
   fi
 
   if cmd_exists fd; then
-    export FZF_DEFAULT_COMMAND="fd --type=f --hidden --max-depth 10 --strip-cwd-prefix --exclude .git"
+    export FZF_DEFAULT_COMMAND="fd --type=f --hidden --max-depth 10 --strip-cwd-prefix --exclude .git --exclude node_modules --exclude target"
     export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-    export FZF_ALT_C_COMMAND="fd --type=d --hidden --strip-cwd-prefix --exclude .git"
+    export FZF_ALT_C_COMMAND="fd --type=d --hidden --strip-cwd-prefix --exclude .git --exclude node_modules --exclude target"
   else
-    export FZF_DEFAULT_COMMAND="find . -maxdepth 10 -type f -not -path '*/.git/*' -print | sed 's|^\./||'"
+    export FZF_DEFAULT_COMMAND="find . -maxdepth 10 -type d \( -name .git -o -name node_modules -o -name target \) -prune -o -type f -print | sed 's|^\./||'"
     export FZF_CTRL_T_COMMAND="$FZF_DEFAULT_COMMAND"
-    export FZF_ALT_C_COMMAND="find . -maxdepth 10 -type d -not -path '*/.git/*' -not -name '.git'"
+    export FZF_ALT_C_COMMAND="find . -maxdepth 10 -type d \( -name .git -o -name node_modules -o -name target \) -prune -o -type d -print"
   fi
 
   export FZF_DEFAULT_OPTS="--walker-skip .git,node_modules,target"
@@ -68,12 +68,12 @@ if cmd_exists fzf; then
 
   # INFO: Preview configurations
   if cmd_exists bat; then
-    FZF_FILE_PREVIEW='bat --style=full --color=always --line-range :100 {}'
+    FZF_FILE_PREVIEW='bat --style=full --color=always --line-range :100 -- {}'
   else
-    FZF_FILE_PREVIEW='cat --number {}'
+    FZF_FILE_PREVIEW='head -n 100 -- {} | command cat --number'
   fi
   if cmd_exists tree; then
-    FZF_DIR_PREVIEW='tree -C {} | head -100'
+    FZF_DIR_PREVIEW='tree -C -L 2 -- {} | head -100'
   else
     FZF_DIR_PREVIEW='echo "Install \`tree\` to see preview of directories"'
   fi
@@ -165,5 +165,7 @@ if cmd_exists fzf; then
   # NOTE: Ensure colors match by using FZF_DEFAULT_OPTS.
   zstyle ":fzf-tab:*" use-fzf-default-opts yes
   # NOTE: Preview file contents when tab completing directories.
-  zstyle ":fzf-tab:complete:cd:*" fzf-preview "tree -C \${realpath} | head -50"
+  if cmd_exists tree; then
+    zstyle ":fzf-tab:complete:cd:*" fzf-preview 'tree -C -L 2 -- "$realpath" | head -50'
+  fi
 fi

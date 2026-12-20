@@ -1,4 +1,4 @@
-#! /usr/bin/env bash
+#!/usr/bin/env zsh
 
 # Define colors
 blue="#89B4FA"
@@ -14,9 +14,10 @@ foreground="#a9b1d6"
 
 # Function to get OS icon dynamically
 function get_os_icon() {
-  local os_icon="" # Default to generic Linux icon
+  local os_icon=""
 
   if [[ -f /etc/os-release ]]; then
+    local ID
     . /etc/os-release
     case "$ID" in
     arch) os_icon="" ;;   # Arch icon
@@ -33,13 +34,14 @@ function get_os_icon() {
     esac
   fi
 
-  echo "$os_icon"
+  echo "${os_icon:-}"
 }
 
 # Define prompt segments
+_dinno_os_icon=$(get_os_icon)
+
 function prompt_os() {
-  local os_icon=$(get_os_icon)
-  echo "%F{$foreground}$os_icon%f"
+  echo "%F{$foreground}$_dinno_os_icon%f"
 }
 
 function prompt_user_host() {
@@ -57,34 +59,18 @@ function prompt_git() {
   fi
 }
 
-function prompt_exit_code() {
-  if [[ $? -eq 0 ]]; then
-    echo -e "%F{$magenta}\n❯%f"
-  else
-    echo -e "%F{$red}\n❯%f"
-  fi
-}
-
 function prompt_python() {
   if [[ -n $VIRTUAL_ENV ]]; then
-    echo "%F{$yellow} $(basename "$VIRTUAL_ENV") > %f"
+    echo "%F{$yellow} ${VIRTUAL_ENV:t} > %f"
   fi
 }
 
 # Define main prompt
-PROMPT='$(prompt_os) $(prompt_user_host) $(prompt_path) $(prompt_git) $(prompt_exit_code) '
+setopt prompt_subst
+PROMPT='$(prompt_os) $(prompt_user_host) $(prompt_path) $(prompt_git)'$'\n''%(?.%F{$magenta}❯.%F{$red}❯)%f '
 
 # Define right prompt
 RPROMPT='$(prompt_python)'
 
 # Define secondary prompt
 PS2="%F{$magenta}❯❯ %f"
-
-# Define transient prompt
-PROMPT_COMMAND='
-if [[ $? -eq 0 ]]; then
-  PROMPT="$(prompt_os) $(prompt_user_host) $(prompt_path) $(prompt_git) $(prompt_exit_code) "
-else
-  PROMPT="$(prompt_os) $(prompt_user_host) $(prompt_path) $(prompt_git) %F{$red}❯%f "
-fi
-'

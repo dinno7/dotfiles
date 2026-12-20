@@ -1,6 +1,6 @@
-#! /usr/bin/env bash
+#!/usr/bin/env zsh
 
-if [ -n "$TMUX" ]; then
+if [[ -n "$TMUX" && -z "$DINNO_FETCH_SHOWN" ]]; then
   if [[ "$(tmux display-message -p -t "$TMUX_PANE" '#{server_sessions} #{session_windows} #{window_panes}' 2>/dev/null)" == "1 1 1" ]]; then
     if cmd_exists fastfetch; then
       fastfetch --logo "$DINNO_ZSH_LOGO"
@@ -9,6 +9,7 @@ if [ -n "$TMUX" ]; then
     else
       command cat "$DINNO_ZSH_LOGO"
     fi
+    export DINNO_FETCH_SHOWN=true
   fi
 fi
 
@@ -26,11 +27,13 @@ done
 unset keymap
 
 _accept-or-complete() {
-  if [[ -n "$POSTDISPLAY" ]]; then
+  if [[ -n "$POSTDISPLAY" ]] && (( $+functions[_zsh_autosuggest_widget_partial_accept] )); then
     # Deferred plugins can wrap the word movement twice and duplicate the hint.
     _zsh_autosuggest_widget_partial_accept .emacs-forward-word
-  else
+  elif cmd_exists fzf && (( $+widgets[fzf-tab-complete] )); then
     zle fzf-tab-complete
+  else
+    zle expand-or-complete
   fi
 }
 zle -N _accept-or-complete
@@ -44,9 +47,11 @@ _restore-suggestion-highlight() {
 autoload -Uz add-zle-hook-widget
 add-zle-hook-widget line-pre-redraw _restore-suggestion-highlight
 
-completion_widget=fzf-tab-complete
-if [[ -n "${widgets[fzf - completion]}" ]]; then
+completion_widget=expand-or-complete
+if (( $+widgets[fzf-completion] )); then
   completion_widget=fzf-completion
+elif cmd_exists fzf && (( $+widgets[fzf-tab-complete] )); then
+  completion_widget=fzf-tab-complete
 fi
 for keymap in emacs viins; do
   bindkey -M "$keymap" '^@' "$completion_widget"

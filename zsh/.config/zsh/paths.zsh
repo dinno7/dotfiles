@@ -1,4 +1,4 @@
-#! /usr/bin/env bash
+#!/usr/bin/env zsh
 
 # INFO: Add the most common personal binary paths located inside the home folder
 # (these directories are only added if they exist)

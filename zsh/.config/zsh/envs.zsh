@@ -1,4 +1,4 @@
-#! /usr/bin/env bash
+#!/usr/bin/env zsh
 
 export DEFAULT_USER="${USER:-$(whoami)}"
 export DINNO_ZSH_LOGO="$HOME/.dinno_logo.txt"

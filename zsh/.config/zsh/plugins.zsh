@@ -39,4 +39,7 @@ function dinno_init_omz_defaults() {
 }
 
 antidote load || return 1
+if ! cmd_exists fzf && (( $+functions[disable-fzf-tab] )); then
+  disable-fzf-tab
+fi
 [[ -z "$LS_COLORS" ]] || zstyle ':completion:*' list-colors "${(s.:.)LS_COLORS}"

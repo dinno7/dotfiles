@@ -1,4 +1,4 @@
-#! /usr/bin/env bash
+#!/usr/bin/env zsh
 
 function runfree() {
   "$@" >/dev/null 2>&1 &
@@ -19,15 +19,21 @@ fi
 
 function mdd() {
   local p="${1?Path not define}"
-  mkdir -p "$p" || return 1
-  cd "$p" || return 1
+  mkdir -p -- "$p" || return 1
+  cd -- "$p" || return 1
 }
 
 function dud() {
   if cmd_exists dust; then
-    dust -rd 1 "${*:-.}"
+    dust -rd 1 -- "${@:-.}"
   else
-    du -shx "${*:-.}"/* | sort -hr
+    local dir
+    local -a entries
+    for dir in "${@:-.}"; do
+      entries=("$dir"/*(N))
+      (( ${#entries} )) || continue
+      du -shx -- "${entries[@]}"
+    done | sort -hr
   fi
 }
 
@@ -119,7 +125,7 @@ function clog() {
 function servehere() {
   local port="${1:-9009}"
   open "http://localhost:$port"
-  python3 -m http.server "$port"
+  python3 -m http.server "$port" --bind 127.0.0.1
 }
 
 # NOTE: Commands cheatsheet
@@ -158,13 +164,14 @@ function shbng() {
   if [[ "$filename" != *.sh ]]; then
     filename="$filename.sh"
   fi
-  cat <<EOF >"$filename"
+  (setopt noclobber; command cat <<EOF >"$filename"
 #! /bin/bash
 
 set -euo pipefail
 EOF
+  ) || return
 
-  chmod +x "$filename"
+  chmod +x -- "$filename"
 }
 
 function viddown() {
@@ -212,22 +219,27 @@ if cmd_exists argon2; then
   argon2_hash() {
     local password="${1:?Please define password in first arg}"
     local salt="${2:-$(openssl rand -base64 16)}"
-    echo -n "$password" | argon2 "$salt" -e
+    print -rn -- "$password" | argon2 "$salt" -e
   }
 
   argon2_cmp() {
     local password="${1:?Please define password in first arg}"
     local hashed="${2:?Please define hashed value in second arg}"
 
-    local salt
-    salt=$(echo -n "$hashed" | cut -d',' -f3 | cut -d'$' -f2 | base64 -d)
-    local tmp_hashed
-    tmp_hashed=$(argon2_hash "$password" "$salt")
+    local salt tmp_hashed
+    local -a fields=( "${(@s:$:)hashed}" )
+    if [[ ${#fields} != 6 || -n ${fields[1]} || -z ${fields[5]} ]]; then
+      print -u2 'Invalid Argon2 encoded hash'
+      return 1
+    fi
+    salt=$(print -rn -- "${fields[5]}" | base64 -d 2>/dev/null) || return 1
+    tmp_hashed=$(argon2_hash "$password" "$salt") || return 1
 
     if [[ "$tmp_hashed" == "$hashed" ]]; then
       echo "Ok"
     else
       echo "Failed"
+      return 1
     fi
   }
 fi
