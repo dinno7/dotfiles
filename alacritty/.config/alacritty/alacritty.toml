@@ -21,7 +21,14 @@ builtin_box_drawing = true
 
 [cursor]
 style = { shape = "Underline", blinking = "Always" }
+vi_mode_style = { shape = "Block", blinking = "Never" }
 blink_interval = 500
 
 [mouse]
 hide_when_typing = true
+
+[keyboard]
+bindings = [
+  { key = "Escape", mode = "Vi|~Search", action = "ToggleViMode" },
+  { key = "Q", mode = "Vi|~Search", action = "ToggleViMode" },
+]
