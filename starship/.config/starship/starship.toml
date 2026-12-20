@@ -1,6 +1,6 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-format = "$os$username[@](blue)$hostname $directory$branch$git_status$all"
+format = "$os$username[@](blue)$hostname $directory$git_branch$git_status$all"
 
 add_newline = true
 
