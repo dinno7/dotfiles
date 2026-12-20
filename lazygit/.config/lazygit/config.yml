@@ -71,4 +71,5 @@ customCommands:
         initialValue: >-
           {{ runCommand (printf "sh -c 'exec python3 \"${XDG_CONFIG_HOME:-$HOME/.config}/lazygit/commit-suggestions.py\" --description \"$1\"' sh %s" (.Form.Suggestion | quote)) }}
     command: >-
-      git commit -m {{.Form.Subject | quote}}{{if .Form.Description}} -m {{.Form.Description | quote}}{{end}}
+      sh -c 'exec python3 "${XDG_CONFIG_HOME:-$HOME/.config}/lazygit/commit-suggestions.py" --commit "$@"' sh
+      {{.Form.Subject | quote}} {{if .Form.Description}}{{.Form.Description | quote}}{{else}}''{{end}}

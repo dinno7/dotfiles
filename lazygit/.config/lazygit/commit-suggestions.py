@@ -147,7 +147,7 @@ def main():
     fingerprint = hashlib.sha256(diff).hexdigest()
 
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
-    if mode in ("--cached", "--description"):
+    if mode in ("--cached", "--description", "--commit"):
         try:
             saved_fingerprint, _, suggestions = cache.read_text(encoding="utf-8").partition("\n")
         except FileNotFoundError:
@@ -158,7 +158,19 @@ def main():
             subject: description
             for subject, _, description in (line.partition("\t") for line in suggestions.splitlines())
         }
-        if mode == "--description":
+        if mode == "--commit":
+            if len(sys.argv) != 4:
+                sys.exit("Usage: --commit SUBJECT DESCRIPTION")
+            subject, description = sys.argv[2:4]
+            if not subject.strip():
+                sys.exit("Commit subject cannot be empty.")
+            command = ["git", "commit", "-m", subject]
+            if description:
+                command.extend(["-m", description])
+            subprocess.run(command, check=True)
+        elif mode == "--description":
+            if len(sys.argv) != 3:
+                sys.exit("Usage: --description SUBJECT")
             print(entries.get(sys.argv[2], ""))
         else:
             print(*entries, sep="\n")
@@ -179,6 +191,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=cache_dir) as directory:
         pending = Path(directory) / "suggestions"
         pending.write_text(f"{fingerprint}\n{suggestions}", encoding="utf-8")
+        pending.chmod(0o600)
         pending.replace(cache)
 
     count = len(suggestions.splitlines())
