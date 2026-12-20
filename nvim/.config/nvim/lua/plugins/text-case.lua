@@ -7,7 +7,7 @@ return {
     vim.keymap.set({ "n", "v" }, "ga.", "<cmd>TextCaseOpenTelescope<CR>", { desc = "Telescope" })
   end,
   keys = {
-    "ga", -- Default invocation prefix
+    { "ga", mode = { "n", "x" } }, -- Default invocation prefix
     { "ga.", "<cmd>TextCaseOpenTelescope<CR>", mode = { "n", "x" }, desc = "Telescope" },
   },
   cmd = {
@@ -22,5 +22,4 @@ return {
   -- has to be loaded on startup. Otherwise, the interactive feature of the `Subs` will only be
   -- available after the first executing of it or after a keymap of text-case.nvim has been used.
   -- lazy = false,
-  event = "VeryLazy",
 }

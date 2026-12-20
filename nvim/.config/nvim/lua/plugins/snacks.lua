@@ -1,4 +1,4 @@
-return {
+local snacks = {
   "folke/snacks.nvim",
   priority = 1000,
   lazy = false,
@@ -132,7 +132,12 @@ return {
     {
       "<leader>pd",
       function()
-        Snacks.picker.gh_diff { pr = 123 }
+        vim.ui.input({ prompt = "Pull request number: " }, function(input)
+          local pr = tonumber(input)
+          if pr and pr > 0 and pr % 1 == 0 then
+            Snacks.picker.gh_diff { pr = pr }
+          end
+        end)
       end,
       desc = "View PR diff",
     },
@@ -246,7 +251,7 @@ return {
       desc = "Toggle Scratch Buffer",
     },
     {
-      "<leader>S",
+      "<leader>uS",
       function()
         Snacks.scratch.select()
       end,
@@ -318,3 +323,5 @@ return {
     })
   end,
 }
+
+return { snacks, { "lukas-reineke/indent-blankline.nvim", enabled = false } }

@@ -20,6 +20,7 @@ local parsers = {
   "regex",
   "vimdoc",
   "markdown",
+  "markdown_inline",
   "desktop",
   "devicetree",
   "gitcommit",

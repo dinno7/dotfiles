@@ -29,18 +29,17 @@ local options = {
     python = {
       -- To fix auto-fixable lint errors.
       "ruff_fix",
-      -- To run the Ruff formatter.
-      "ruff_format",
-      -- To organize the imports.
+      -- Organize imports before the final formatting pass.
       "ruff_organize_imports",
+      "ruff_format",
     },
   },
   formatters = {
     pg_format = {
-      args = { "--function-case", "2" },
+      prepend_args = { "--function-case", "2" },
     },
     rustfmt = {
-      args = { "--edition", "2024" },
+      options = { default_edition = "2024" },
     },
   },
   format_after_save = {

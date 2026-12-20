@@ -14,8 +14,8 @@ local options = {
   },
   -- Optional: Auto-detect virtual environments
   before_init = function(_, config)
-    local venv = vim.fn.finddir(".venv", ".;")
-    if venv ~= "" then
+    local venv = vim.env.VIRTUAL_ENV or (config.root_dir and (config.root_dir .. "/.venv"))
+    if venv and vim.fn.executable(venv .. "/bin/python") == 1 then
       config.settings.python = config.settings.python or {}
       config.settings.python.pythonPath = venv .. "/bin/python"
     end

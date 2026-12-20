@@ -14,7 +14,7 @@ return {
       location = { suffix = "l", options = {} },
       oldfile = { suffix = "o", options = {} },
       quickfix = { suffix = "q", options = {} },
-      treesitter = { suffix = "t", options = {} },
+      treesitter = { suffix = "n", options = {} },
       undo = { suffix = "u", options = {} },
       window = { suffix = "w", options = {} },
       yank = { suffix = "y", options = {} },
@@ -35,7 +35,7 @@ return {
 --| Location from location list                       | [L [l ]l ]L | MiniBracketed.location()   |
 --| Old files                                         | [O [o ]o ]O | MiniBracketed.oldfile()    |
 --| Quickfix entry from quickfix list                 | [Q [q ]q ]Q | MiniBracketed.quickfix()   |
---| Tree-sitter node and parents                      | [T [t ]t ]T | MiniBracketed.treesitter() |
+--| Tree-sitter node and parents                      | [N [n ]n ]N | MiniBracketed.treesitter() |
 --| Undo states from specially tracked linear history | [U [u ]u ]U | MiniBracketed.undo()       |
 --| Window in current tab                             | [W [w ]w ]W | MiniBracketed.window()     |
 --| Yank selection replacing latest put region        | [Y [y ]y ]Y | MiniBracketed.yank()       |

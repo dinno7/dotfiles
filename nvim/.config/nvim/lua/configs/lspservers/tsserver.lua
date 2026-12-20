@@ -18,54 +18,18 @@ local TSRemoveUnused = function()
   })
 end
 
--- local function organize_imports()
---   local params = {
---     command = "_typescript.organizeImports",
---     arguments = { vim.api.nvim_buf_get_name(0) },
---     title = "",
---   }
---
---   local clients = vim.lsp.get_clients { name = "ts_ls" }
---   if #clients == 0 then
---     vim.notify("No ts_ls client found", vim.log.levels.ERROR)
---     return
---   end
---   local client = clients[1]
---   client:exec_cmd(params)
---   vim.notify("Imports sorted", vim.log.levels.INFO)
--- end
-
--- vim.api.nvim_create_autocmd("BufWritePre", {
---   pattern = { "*.ts", "*.tsx", "*.js", "*.jsx" },
---   callback = organize_imports,
--- })
+vim.api.nvim_create_autocmd("LspAttach", {
+  group = vim.api.nvim_create_augroup("DinnoTypescriptCommands", { clear = true }),
+  callback = function(event)
+    local client = vim.lsp.get_client_by_id(event.data.client_id)
+    if client and client.name == "ts_ls" then
+      vim.api.nvim_buf_create_user_command(event.buf, "TSOrganizeImports", TSOrganizeImports, {})
+      vim.api.nvim_buf_create_user_command(event.buf, "TSRemoveUnused", TSRemoveUnused, {})
+    end
+  end,
+})
 
 local options = {
-  single_file_support = true,
-  -- init_options = {
-  --   preferences = {
-  --     disableSuggestions = true,
-  --   },
-  -- },
-  commands = {
-    --   OrganizeImports = {
-    --     organize_imports,
-    --     description = "Organize Imports",
-    --   },
-    TSOrganizeImports = {
-      TSOrganizeImports,
-      description = "Organize Imports",
-    },
-    TSRemoveUnused = {
-      TSRemoveUnused,
-      description = "Remove unused",
-    },
-  },
-
-  completions = {
-    completeFunctionCalls = true,
-  },
-
   settings = {
     javascript = {
       inlayHints = {

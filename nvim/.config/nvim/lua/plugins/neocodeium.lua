@@ -1,6 +1,7 @@
 return {
   "monkoose/neocodeium",
-  event = "VeryLazy",
+  event = "InsertEnter",
+  cmd = "NeoCodeium",
   config = function()
     local neocodeium = require "neocodeium"
     -- NeoCodeium Configuration
@@ -47,10 +48,11 @@ return {
       -- and `false` if the buffer should be disabled
       -- You can still enable disabled by this option buffer with `:NeoCodeium enable_buffer`
       filter = function(bufnr)
-        if vim.endswith(vim.api.nvim_buf_get_name(bufnr), ".env") then
+        local name = vim.fs.basename(vim.api.nvim_buf_get_name(bufnr)) or ""
+        if name == ".env" or vim.startswith(name, ".env.") or vim.endswith(name, ".env") then
           return false
         end
-        return not require("cmp").visible()
+        return not vim.b[bufnr].treesitter_large_file and not (package.loaded.cmp and package.loaded.cmp.visible())
       end,
       -- Set to `false` to disable suggestions in buffers with specific filetypes
       -- You can still enable disabled by this option buffer with `:NeoCodeium enable_buffer`

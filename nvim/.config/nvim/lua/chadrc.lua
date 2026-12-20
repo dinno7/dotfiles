@@ -52,12 +52,11 @@ M.ui = {
         local x = require("nvchad.stl.utils").file()
         local icon = x[1]
         local file_name = x[2]
-        local cwd = vim.uv.cwd()
-        local home = vim.fn.expand "$HOME"
-        local path_without_home = cwd:gsub("^" .. home, "~")
+        local cwd = vim.fn.getcwd()
+        local path_without_home = vim.fn.fnamemodify(cwd, ":~"):gsub("%%", "%%%%")
         local full_path = "%#StText#" .. "  " .. path_without_home
         if file_name ~= "Empty" then
-          full_path = full_path .. " " .. icon .. " " .. file_name
+          full_path = full_path .. " " .. icon .. " " .. file_name:gsub("%%", "%%%%")
         end
         return full_path
       end,
@@ -103,6 +102,8 @@ M.mason = {
     "eslint-lsp",
     "html-lsp",
     "json-lsp",
+    "vue-language-server",
+    "biome",
     "just-lsp",
     "lua-language-server",
     "postgres-language-server",
@@ -110,7 +111,10 @@ M.mason = {
     "rust-analyzer",
     "shellcheck",
     "shfmt",
-    "sql-formatter",
+    "pgformatter",
+    "taplo",
+    "ruff",
+    "basedpyright",
     "stylua",
     "tailwindcss-language-server",
     "typescript-language-server",

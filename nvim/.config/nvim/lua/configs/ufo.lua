@@ -2,6 +2,9 @@ local handlePreviewMessage = function(virtText, lnum, endLnum, width, truncate)
   local newVirtText = {}
   local suffix = (" 󰁂📁 %d lines are folded"):format(endLnum - lnum)
   local sufWidth = vim.fn.strdisplaywidth(suffix)
+  if sufWidth >= width then
+    return { { truncate(suffix, width), "MoreMsg" } }
+  end
   local targetWidth = width - sufWidth
   local curWidth = 0
   for _, chunk in ipairs(virtText) do
@@ -52,7 +55,7 @@ local opts = {
   },
   fold_virt_text_handler = handlePreviewMessage,
   provider_selector = function(bufnr, filetype, buftype)
-    if vim.b[bufnr].treesitter_large_file then
+    if filetype == "bigfile" or vim.b[bufnr].treesitter_large_file then
       return "indent"
     end
     return { "treesitter", "indent" }

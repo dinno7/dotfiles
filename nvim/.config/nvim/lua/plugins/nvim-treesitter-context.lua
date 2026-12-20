@@ -16,7 +16,7 @@ return {
       separator = nil,
       zindex = 20, -- The Z-index of the context window
       on_attach = function(buf)
-        return not vim.b[buf].treesitter_large_file
+        return vim.bo[buf].filetype ~= "bigfile" and not vim.b[buf].treesitter_large_file
       end,
     }
   end,

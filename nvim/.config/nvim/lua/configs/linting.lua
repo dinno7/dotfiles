@@ -3,7 +3,6 @@ local lint = require "lint"
 lint.linters_by_ft = {
   go = { "golangcilint" },
   sh = { "shellcheck" },
-  zsh = { "shellcheck" },
   python = { "ruff" },
 }
 
@@ -18,4 +17,4 @@ vim.api.nvim_create_autocmd({ "BufWritePost" }, {
   callback = try_lint,
 })
 
-vim.keymap.set("n", "<leader>l", try_lint, { desc = "Trigger linting for current file" })
+vim.keymap.set("n", "<leader>ll", try_lint, { desc = "Trigger linting for current file" })

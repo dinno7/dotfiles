@@ -4,8 +4,8 @@ local map = vim.keymap.set
 local nomap = vim.keymap.del
 
 -- NOTE: Have j and k navigate visual lines rather than logical ones
-map("n", "j", "gj")
-map("n", "k", "gk")
+map("n", "j", function() return vim.v.count == 0 and "gj" or "j" end, { expr = true })
+map("n", "k", function() return vim.v.count == 0 and "gk" or "k" end, { expr = true })
 
 -- NOTE: Centered screen before go insert mode by `o` or `O`
 map("n", "o", "zzo")
@@ -93,7 +93,7 @@ map("n", "<leader>sv", "<C-W>v", { desc = "Split window vertically" })
 map("n", "<leader>sh", "<C-W>s", { desc = "Split window horizontally" })
 map("n", "<leader>sx", "<C-W>q", { desc = "Close split windows" })
 map("n", "<leader>se", "<C-W>=", { desc = "Make split windows equal width & height" })
-map("n", "<leader>sm", ":NvimTreeClose<CR> <C-W>_ | <C-W>|", { desc = "Maximize window width & heigth" })
+map("n", "<leader>sm", "<cmd>NvimTreeClose<CR><C-W>_<C-W>|", { desc = "Maximize window width & height" })
 map("n", "<leader>s=", "<C-W>=", { desc = "Make split windows equal width & height" })
 
 -- NOTE: Tabs
@@ -182,7 +182,7 @@ map("c", "<M-h>", "<S-Left>")
 map("c", "<M-l>", "<S-Right>")
 
 -- Map leader-r to do a global replace of a word
-map("n", "<leader>r", [[*N:%s/<C-R>=expand("<cword>")<CR>/]])
+map("n", "<leader>rw", [[*N:%s/<C-R>=expand("<cword>")<CR>/]], { desc = "Replace word in buffer" })
 
 --
 -- NOTE: PLUGINS
@@ -388,11 +388,3 @@ map("n", "<c-leftdrag>", mc.handleMouseDrag)
 map("n", "<c-leftrelease>", mc.handleMouseRelease)
 -- Disable and enable cursors.
 map({ "n", "x" }, "<c-q>", mc.toggleCursor)
-
--- NOTE: Luasnip
-map({ "i", "s" }, "<Tab>", function()
-  require("luasnip").jump(1)
-end, { silent = true })
-map({ "i", "s" }, "<S-Tab>", function()
-  require("luasnip").jump(-1)
-end, { silent = true })
