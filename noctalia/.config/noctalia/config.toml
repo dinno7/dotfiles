@@ -427,22 +427,6 @@ enabled = false
 format = "{:%Y-%m-%d}"
 timezone = "Asia/Tehran"
 
-[widget.hypr-submap]
-cmd = """submap=$(hyprctl -j submap) || submap=
-case \"$submap\" in
-    ''|'\"\"'|'\"default\"') printf '%s\\n' '{\"visible\":false}' ;;
-    *) printf '{\"visible\":true,\"text\":%s,\"textColor\":\"error\",\"fontWeight\":\"heavy\"}\\n' \"$submap\" ;;
-esac
-"""
-interval = 1
-interval_units = "1"
-json = true
-show_glyph = false
-type = "tordex/stdout:bar"
-
-    [widget.hypr-submap.actions]
-    left = "exec hyprctl dispatch 'hl.dsp.submap(\"reset\")'"
-
 [widget.hypr_submap_2]
 glyph = "theme-mode"
 hide_when_default = true

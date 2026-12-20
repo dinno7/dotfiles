@@ -69,7 +69,8 @@ hl.bind("ALT + TAB", hl.dsp.exec_cmd(windowSwitcher))
 hl.bind(secondMod .. " + V", hl.dsp.layout("togglesplit")) -- dwindle only
 
 local function workspaceIsScrolling()
-	return hl.get_active_workspace().tiled_layout == "scrolling"
+	local workspace = hl.get_active_workspace()
+	return workspace and workspace.tiled_layout == "scrolling"
 end
 
 -- Fallback to workspace switching when reach
@@ -114,7 +115,8 @@ hl.bind(mainMod .. " + h", function()
 end)
 
 local function workspaceIsMonocle()
-	return hl.get_active_workspace().tiled_layout == "monocle"
+	local workspace = hl.get_active_workspace()
+	return workspace and workspace.tiled_layout == "monocle"
 end
 
 hl.bind(mainMod .. " + j", function()
@@ -230,7 +232,7 @@ end)
 -- Use hyprshutdown for a graceful exit when it is installed, otherwise fall back to the plain command
 local function powerCmd(action)
 	return string.format(
-		"command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown --post-cmd '%s' || %s",
+		"if command -v hyprshutdown >/dev/null 2>&1; then hyprshutdown --post-cmd '%s'; else %s; fi",
 		action,
 		action
 	)
@@ -286,12 +288,12 @@ hl.bind(
 hl.bind(
 	"XF86AudioMute",
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"),
-	{ locked = true, repeating = true }
+	{ locked = true }
 )
 hl.bind(
 	"XF86AudioMicMute",
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
-	{ locked = true, repeating = true }
+	{ locked = true }
 )
 hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%+"), { locked = true, repeating = true })
 hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 5%-"), { locked = true, repeating = true })

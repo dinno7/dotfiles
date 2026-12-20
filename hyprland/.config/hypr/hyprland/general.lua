@@ -107,7 +107,7 @@ hl.config({
 			special = false,
 			new_optimizations = true,
 			size = 10,
-			passes = 3,
+			passes = 2,
 			brightness = 1,
 			noise = 0.02,
 			contrast = 0.89,

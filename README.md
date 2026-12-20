@@ -82,3 +82,9 @@ git clone --depth=1 https://github.com/mattmc3/antidote.git ~/.antidote
 ```
 
 Antidote installs the listed plugins on the first launch and generates a cached loader. Run `antidote update` to update the managed repositories.
+
+The setup script also builds the custom Bat theme cache when Bat is installed.
+
+## Uninstall
+
+Run `./setup.sh` and select **Unstow all** to remove the managed symbolic links.
