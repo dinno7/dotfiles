@@ -9,5 +9,5 @@
     }
   ],
   "dictionaries": ["global-words"],
-  "ignorePaths": ["node_modules", "/global-words.txt"]
+  "ignorePaths": ["**/node_modules/**", "global-words.txt"]
 }

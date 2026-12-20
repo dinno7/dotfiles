@@ -1,5 +1,8 @@
 #!/bin/bash
 
+set -euo pipefail
+date=""
+
 use_cut=false
 while [ $# -gt 0 ]; do
 	case $1 in
@@ -8,6 +11,10 @@ while [ $# -gt 0 ]; do
 		shift
 		;;
 	*)
+		if [[ -n "$date" ]]; then
+			printf 'Usage: cmsg [-m] [YYYYMMDD|day-offset]\n' >&2
+			exit 1
+		fi
 		date=$1
 		shift
 		;;
@@ -52,7 +59,7 @@ shown_date=$(date +"%Y/%m(%b)/%d" -d "$date")
 
 commit_messages=$(git log --since="$since_date" --until="$until_date" --format=%s)
 if $use_cut; then
-	commit_messages=$(echo "$commit_messages" | cut -d: -f2)
+	commit_messages=$(printf '%s\n' "$commit_messages" | cut -d: -f2-)
 fi
 
 # INFO: printf (not `echo -e`) so backslashes inside commit messages stay untouched
@@ -60,7 +67,7 @@ printf '%s\n%s\n\n%s\n' "$shown_date" "--------------------------" "$commit_mess
 
 # Copy to clipboard (Wayland first, then X11)
 if [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy >/dev/null 2>&1; then
-	printf '%s\n' "$commit_messages" | wl-copy 2>/dev/null
-elif command -v xclip >/dev/null 2>&1; then
-	printf '%s\n' "$commit_messages" | xclip -sel clip 2>/dev/null
+	printf '%s\n' "$commit_messages" | wl-copy 2>/dev/null || true
+elif [ -n "${DISPLAY:-}" ] && command -v xclip >/dev/null 2>&1; then
+	printf '%s\n' "$commit_messages" | xclip -sel clip 2>/dev/null || true
 fi

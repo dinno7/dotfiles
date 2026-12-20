@@ -2,10 +2,8 @@
 [user]
 	email = tahadlrb7@gmail.com
 	name = dinno
-[core]
-  whitespace = error  # threat incorrect whitespace as errors
 [interactive]
-    diffFilter = delta --color-only
+    diffFilter = "command -v delta >/dev/null 2>&1 && exec delta --color-only; exec cat"
 [delta]
     side-by-side = true
     line-numbers = true
@@ -15,10 +13,10 @@
     conflictStyle = zdiff3
 [credential "https://github.com"]
 	helper =
-	helper = !/usr/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [credential "https://gist.github.com"]
 	helper =
-	helper = !/usr/bin/gh auth git-credential
+	helper = !gh auth git-credential
 [alias]
 	ls = status
 	l = log --graph --oneline --decorate
@@ -26,4 +24,4 @@
 [init]
 	defaultBranch = main
 [pager]
-	diff = diffnav
+	diff = "command -v diffnav >/dev/null 2>&1 && exec diffnav; exec less"

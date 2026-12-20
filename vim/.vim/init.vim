@@ -24,7 +24,7 @@ if !has('nvim')
 endif
 
 " Use English as default
-language en_US.utf-8
+silent! language en_US.utf-8
 
 filetype plugin indent on
 syntax enable
@@ -37,7 +37,9 @@ set fillchars=fold:\ ,vert:\|
 
 " Paste mode toggle, it seems that Neovim's bracketed paste mode
 " does not work very well for nvim-qt, so we use good-old paste mode
-set pastetoggle=<F12>
+if exists('&pastetoggle')
+    set pastetoggle=<F12>
+endif
 
 " Split window below/right when creating horizontal/vertical windows
 set splitbelow splitright
@@ -286,8 +288,8 @@ endif
 " More accurate syntax highlighting? (see `:h syn-sync`)
 augroup accurate_syn_highlight
     autocmd!
-    " Only for reasonably sized buffers: `fromstart` re-parses the whole file on every BufEnter
-    autocmd BufEnter * if line('$') < 5000 | syntax sync fromstart | endif
+    " Bound syntax synchronization work for ordinary editing.
+    autocmd FileType * if line('$') < 5000 | syntax sync minlines=100 | endif
 augroup END
 
 " Return to last edit position when opening a file

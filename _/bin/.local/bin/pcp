@@ -36,7 +36,7 @@ fd --absolute-path --glob --type f --print0 -- "$SEARCH_PATTERN" "$SEARCH_PATH" 
 		# Find unique name with counter
 		counter=1
 		while true; do
-			if [[ -n "$ext" && "$ext" != "$name" ]]; then
+			if [[ -n "$ext" && "$ext" != "$name" && -n "$name" ]]; then
 				new_name="${name}_${counter}.${ext}"
 			else
 				new_name="${basename}_${counter}"
