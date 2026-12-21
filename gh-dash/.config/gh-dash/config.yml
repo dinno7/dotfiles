@@ -91,7 +91,11 @@ defaults:
       linkedPrs:
         width: 3
   refetchIntervalMinutes: 30
-keybindings: {}
+keybindings:
+  prs:
+    - key: M
+      name: squash and merge
+      command: gh pr merge --squash --delete-branch --repo {{.RepoName}} {{.PrNumber}}
 repoPaths: {}
 theme:
   ui:
