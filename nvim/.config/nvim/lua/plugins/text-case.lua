@@ -4,7 +4,7 @@ return {
   config = function()
     require("textcase").setup {}
     require("telescope").load_extension "textcase"
-    vim.keymap.set({ "n", "v" }, "ga.", "<cmd>TextCaseOpenTelescope<CR>", { desc = "Telescope" })
+    vim.keymap.set({ "n", "x" }, "ga.", "<cmd>TextCaseOpenTelescope<CR>", { desc = "Telescope" })
   end,
   keys = {
     { "ga", mode = { "n", "x" } }, -- Default invocation prefix

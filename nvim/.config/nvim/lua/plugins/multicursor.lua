@@ -9,6 +9,10 @@ return {
     -- Mappings defined in a keymap layer only apply when there are
     -- multiple cursors. This lets you have overlapping mappings.
     mc.addKeymapLayer(function(layerSet)
+      -- Use native text objects so multicursor can replay both keys.
+      layerSet({ "x", "o" }, "i", "i")
+      layerSet({ "x", "o" }, "a", "a")
+
       -- Select a different cursor as the main one.
       layerSet({ "n", "x" }, "<C-j>", mc.prevCursor)
       layerSet({ "n", "x" }, "<C-k>", mc.nextCursor)
