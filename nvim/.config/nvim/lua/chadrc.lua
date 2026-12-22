@@ -8,15 +8,16 @@ M.base46 = {
   theme = "tokyonight",
   transparency = true,
   hl_add = {
-    ["HLOnYank"] = { bg = "#a6e3a1", fg = "#303446" },
+    HLOnYank = { bg = "#a6e3a1", fg = "black" },
+    StFilename = { fg = "blue", bold = true, italic = true },
   },
   hl_override = {
     ["@comment"] = { fg = "#9399b2" },
     CursorLine = {
-      bg = "#24273a",
+      bg = "black",
     },
     Folded = {
-      bg = "#363a4f",
+      bg = "black2",
     },
     Visual = {
       bg = "#586985",
@@ -52,11 +53,12 @@ M.ui = {
         local x = require("nvchad.stl.utils").file()
         local icon = x[1]
         local file_name = x[2]
-        local cwd = vim.fn.getcwd()
-        local path_without_home = vim.fn.fnamemodify(cwd, ":~"):gsub("%%", "%%%%")
-        local full_path = "%#StText#" .. "  " .. path_without_home
+        -- local cwd = vim.fn.getcwd()
+        -- local path_without_home = vim.fn.fnamemodify(cwd, ":~"):gsub("%%", "%%%%")
+        -- local full_path = "%#StText#" .. " %#St_lspHints#" .. icon .. " %#StText#" .. path_without_home .. "/"
+        local full_path = "%#StText#" .. " %#StFilename#" .. icon .. " %#StText#"
         if file_name ~= "Empty" then
-          full_path = full_path .. " " .. icon .. " " .. file_name:gsub("%%", "%%%%")
+          full_path = full_path .. "" .. "%#StFilename#" .. file_name:gsub("%%", "%%%%") .. "%#StText#"
         end
         return full_path
       end,
