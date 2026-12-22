@@ -4,16 +4,25 @@ local map = vim.keymap.set
 local nomap = vim.keymap.del
 
 -- NOTE: Have j and k navigate visual lines rather than logical ones
-map("n", "j", function() return vim.v.count == 0 and "gj" or "j" end, { expr = true })
-map("n", "k", function() return vim.v.count == 0 and "gk" or "k" end, { expr = true })
+map("n", "j", function()
+  return vim.v.count == 0 and "gj" or "j"
+end, { expr = true })
+map("n", "k", function()
+  return vim.v.count == 0 and "gk" or "k"
+end, { expr = true })
 
 -- NOTE: Centered screen before go insert mode by `o` or `O`
 map("n", "o", "zzo")
 map("n", "O", "zzO")
 
 -- NOTE: Keep window centered when going up/down
-map("n", "<C-d>", "<C-d>zz")
-map("n", "<C-u>", "<C-u>zz")
+-- Run both commands together so Snacks cannot animate the intermediate view.
+for _, key in ipairs { "<C-d>", "<C-u>" } do
+  map("n", key, function()
+    local count = vim.v.count > 0 and tostring(vim.v.count) or ""
+    vim.cmd.normal { count .. vim.keycode(key) .. "zz", bang = true }
+  end)
+end
 
 -- NOTE: Keep window centered when search next or previous
 map("n", "n", "nzzzv")
