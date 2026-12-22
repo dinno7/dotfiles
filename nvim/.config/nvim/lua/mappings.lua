@@ -3,6 +3,9 @@ require "nvchad.mappings"
 local map = vim.keymap.set
 local nomap = vim.keymap.del
 
+-- Keep printable Visual-mode mappings out of Select mode for snippet placeholders.
+nomap("s", "<leader>/") -- NvChad comment mapping
+
 -- NOTE: Have j and k navigate visual lines rather than logical ones
 map("n", "j", function()
   return vim.v.count == 0 and "gj" or "j"
@@ -29,24 +32,24 @@ map("n", "n", "nzzzv")
 map("n", "N", "Nzzzv")
 
 -- NOTE: Jump to matching pair easily in normal mode
-map({ "n", "v" }, "<Tab>", "%", { desc = "Jump to matching pair easily in normal mode" })
+map({ "n", "x" }, "<Tab>", "%", { desc = "Jump to matching pair easily in normal mode" })
 
 -- NOTE: Word cases
 map("i", "<c-t>", "<esc>b~lea", { desc = "Word-cases turn the current word into title case" })
 map("i", "<c-u>", "<esc>viw~ea", { desc = "Word-cases Toggle the current word into upper case" })
 
 -- NOTE: Paste without overwriting register
-map("v", "p", '"_dP')
+map("x", "p", '"_dP')
 
 -- NOTE: Paste last thing yanked, not deleted
 map("n", "yp", '"0p')
 map("n", "yP", '"0P')
 
 -- NOTE: Change text without overwriting register
-map({ "n", "v" }, "x", '"_x')
+map({ "n", "x" }, "x", '"_x')
 
 -- NOTE: Search for highlighted text in buffer
-map("v", "//", 'y/<C-R>"<CR>', { desc = "Search for highlighted text" })
+map("x", "//", 'y/<C-R>"<CR>', { desc = "Search for highlighted text" })
 
 -- NOTE: Copy file paths
 map("n", "<leader>cf", '<cmd>let @+ = expand("%")<CR>', { desc = "Copy File Name" })
@@ -140,12 +143,12 @@ map("n", "<leader>O", "O<ESC>", { desc = "New-line top" })
 -- NOTE: Indent with just one > and < in normal mode
 map("n", "<", "<<", { desc = "Indent backward" })
 map("n", ">", ">>", { desc = "Indent forward" })
-map("v", ">", ">gv", { desc = "Being in visual mode when indent to right" })
-map("v", "<", "<gv", { desc = "Being in visual mode when indent to right" })
+map("x", ">", ">gv", { desc = "Being in visual mode when indent to right" })
+map("x", "<", "<gv", { desc = "Being in visual mode when indent to right" })
 
 -- NOTE: Go to start and end of the line with shift + H/L in normal and visual mode
-map({ "n", "v" }, "H", "^", { desc = "Go to the first char at line" })
-map({ "n", "v" }, "L", "$", { desc = "Go to the last char at line" })
+map({ "n", "x" }, "H", "^", { desc = "Go to the first char at line" })
+map({ "n", "x" }, "L", "$", { desc = "Go to the last char at line" })
 
 -- NOTE: Aliases for exit from normal mode
 map("i", "jk", "<ESC>", { desc = "escape insert mode", nowait = true })
@@ -244,25 +247,25 @@ map("n", "<leader>kk", ":Telescope keymaps<CR>", { desc = "Telescope show Keymap
 map("n", "<leader>tb", "<cmd>Telescope builtin<CR>", { desc = "Telescope see builtin features" })
 
 -- NOTE: LspSaga
-map({ "n", "v" }, "gd", "<cmd>Lspsaga peek_definition<CR>", { desc = "LSP definition" })
-map({ "n", "v" }, "gD", function()
+map({ "n", "x" }, "gd", "<cmd>Lspsaga peek_definition<CR>", { desc = "LSP definition" })
+map({ "n", "x" }, "gD", function()
   vim.lsp.buf.definition()
 end, { desc = "LSP go to definition" })
-map({ "n", "v" }, "gr", "<cmd>Lspsaga finder ref<CR>", { desc = "LSP show refrences" })
-map({ "n", "v" }, "gi", "<cmd>Lspsaga finder imp<CR>", { desc = "LSP implementation" })
-map({ "n", "v" }, "gt", "<cmd>Lspsaga finder tyd<CR>", { desc = "LSP definition type" })
+map({ "n", "x" }, "gr", "<cmd>Lspsaga finder ref<CR>", { desc = "LSP show refrences" })
+map({ "n", "x" }, "gi", "<cmd>Lspsaga finder imp<CR>", { desc = "LSP implementation" })
+map({ "n", "x" }, "gt", "<cmd>Lspsaga finder tyd<CR>", { desc = "LSP definition type" })
 map(
-  { "n", "v" },
+  { "n", "x" },
   "gf",
   "<cmd>Lspsaga finder<CR>",
   { desc = "LSP show definition, references, implementation, type definition" }
 )
-map({ "n", "v" }, "gn", "<cmd>Lspsaga incoming_calls<CR>", { desc = "LSP show incomming calls" })
-map({ "n", "v" }, "go", "<cmd>Lspsaga outgoing_calls<CR>", { desc = "LSP show outgoing calls" })
-map({ "n", "v" }, "gp", "<cmd>Lspsaga peek_definition<CR>", { desc = "LSP peek definition" })
-map({ "n", "v" }, "gpt", "<cmd>Lspsaga peek_type_definition<CR>", { desc = "LSP type peek definition" })
+map({ "n", "x" }, "gn", "<cmd>Lspsaga incoming_calls<CR>", { desc = "LSP show incomming calls" })
+map({ "n", "x" }, "go", "<cmd>Lspsaga outgoing_calls<CR>", { desc = "LSP show outgoing calls" })
+map({ "n", "x" }, "gp", "<cmd>Lspsaga peek_definition<CR>", { desc = "LSP peek definition" })
+map({ "n", "x" }, "gpt", "<cmd>Lspsaga peek_type_definition<CR>", { desc = "LSP type peek definition" })
 map("n", "gl", "<cmd>Lspsaga outline<CR>", { desc = "LSP show outline" })
-map({ "n", "v" }, "<leader>lr", "<cmd>lsp restart<CR>", { desc = "LSP restart lsp" })
+map({ "n", "x" }, "<leader>lr", "<cmd>lsp restart<CR>", { desc = "LSP restart lsp" })
 map("n", "]d", "<cmd>Lspsaga diagnostic_jump_next<CR>", { desc = "LSP jump to next diagnostic in buffer" })
 map("n", "[d", "<cmd>Lspsaga diagnostic_jump_prev<CR>", { desc = "LSP jump to prev diagnostic in buffer" })
 map("n", "]e", function()
@@ -271,9 +274,9 @@ end, { desc = "LSP jump to next error diagnostic in buffer" })
 map("n", "[e", function()
   require("lspsaga.diagnostic"):goto_prev { severity = vim.diagnostic.severity.ERROR }
 end, { desc = "LSP jump to prev error diagnostic in buffer" })
-map({ "n", "v" }, "<leader>ra", "<cmd>Lspsaga rename<CR>", { desc = "LSP smart rename" })
-map({ "n", "v" }, "<leader>ca", "<cmd>Lspsaga code_action<CR>", { desc = "LSP see available code actions" })
-map({ "n", "v" }, "K", "<cmd>Lspsaga hover_doc<CR>", { desc = "LSP See hover doc" })
+map({ "n", "x" }, "<leader>ra", "<cmd>Lspsaga rename<CR>", { desc = "LSP smart rename" })
+map({ "n", "x" }, "<leader>ca", "<cmd>Lspsaga code_action<CR>", { desc = "LSP see available code actions" })
+map({ "n", "x" }, "K", "<cmd>Lspsaga hover_doc<CR>", { desc = "LSP See hover doc" })
 map("n", "<leader>K", function()
   local diagnostics = vim.diagnostic.get(0, { lnum = vim.fn.line "." - 1 })
   if #diagnostics > 0 then
@@ -309,19 +312,19 @@ end)
 
 -- Actions
 map("n", "<leader>gs", gitsigns.stage_hunk, { desc = "[S]tage Hunk" })
-map("v", "<leader>gs", function()
+map("x", "<leader>gs", function()
   gitsigns.stage_hunk { vim.fn.line ".", vim.fn.line "v" }
 end, { desc = "[S]tage Hunk" })
 map("n", "<leader>gS", gitsigns.stage_buffer, { desc = "[S]tage Buffer" })
 
 map("n", "<leader>gr", gitsigns.reset_hunk, { desc = "[R]eset Hunk" })
-map("v", "<leader>gr", function()
+map("x", "<leader>gr", function()
   gitsigns.reset_hunk { vim.fn.line ".", vim.fn.line "v" }
 end, { desc = "[R]eset Hunk" })
 map("n", "<leader>gR", gitsigns.reset_buffer, { desc = "[R]eset Buffer" })
 
 map("n", "<leader>gp", gitsigns.preview_hunk, { desc = "[P]review Hunk" })
-map("v", "<leader>gp", function()
+map("x", "<leader>gp", function()
   gitsigns.preview_hunk { vim.fn.line ".", vim.fn.line "v" }
 end, { desc = "[P]review Hunk" })
 map("n", "<leader>gi", gitsigns.preview_hunk_inline, { desc = "[P]review Hunk Inline" })
