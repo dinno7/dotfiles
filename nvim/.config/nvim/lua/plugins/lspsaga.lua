@@ -15,6 +15,11 @@ return {
         max_width = 1,
         max_height = 1,
       },
+      outline = {
+        keys = {
+          jump = { "<CR>", "e" },
+        },
+      },
       finder = {
         -- max_height = 0.8,
         -- left_width = 0.2,
@@ -86,6 +91,35 @@ return {
         separator = " › ",
       },
     }
+
+    vim.api.nvim_create_autocmd("FileType", {
+      pattern = "sagaoutline",
+      callback = function(event)
+        vim.keymap.set("n", "<Tab>", function()
+          local outline = require "lspsaga.symbol.outline"
+          if not outline.list or not outline.main_buf then
+            return
+          end
+
+          local node = require("lspsaga.slist").find_node(outline.list, vim.fn.line ".")
+          if not node then
+            return
+          end
+
+          local win = outline.callerwinid
+          if not vim.api.nvim_win_is_valid(win) or vim.api.nvim_win_get_buf(win) ~= outline.main_buf then
+            win = vim.fn.bufwinid(outline.main_buf)
+          end
+          if win ~= -1 then
+            local pos = node.value.selectionRange.start
+            vim.api.nvim_win_set_cursor(win, { pos.line + 1, pos.character })
+            vim.api.nvim_win_call(win, function()
+              require("lspsaga.beacon").jump_beacon({ pos.line, 0 }, #vim.api.nvim_get_current_line())
+            end)
+          end
+        end, { buffer = event.buf, desc = "Show symbol without leaving the outline" })
+      end,
+    })
   end,
   dependencies = {
     "nvim-treesitter/nvim-treesitter", -- optional
