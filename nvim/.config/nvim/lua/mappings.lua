@@ -104,7 +104,6 @@ map("n", "<A-Left>", "<C-W><", { desc = "Resize Vertical Split Up" })
 map("n", "<leader>sv", "<C-W>v", { desc = "Split window vertically" })
 map("n", "<leader>sh", "<C-W>s", { desc = "Split window horizontally" })
 map("n", "<leader>sx", "<C-W>q", { desc = "Close split windows" })
-map("n", "<leader>se", "<C-W>=", { desc = "Make split windows equal width & height" })
 map("n", "<leader>sm", "<cmd>NvimTreeClose<CR><C-W>_<C-W>|", { desc = "Maximize window width & height" })
 map("n", "<leader>s=", "<C-W>=", { desc = "Make split windows equal width & height" })
 
@@ -116,10 +115,9 @@ map("n", "<leader>tj", "<cmd> tabp<CR>", { desc = "Go to previous tab" }) --
 
 -- NOTE: Buffers
 nomap("n", "<leader>b")
-map("n", "<leader>bn", "<cmd> enew<CR>", { desc = "Open new tab" })
-map("n", "<leader>bx", "<cmd> bd<CR>", { desc = "Close current tab" }) --
-map("n", "<leader>bk", "<cmd> bn<CR>", { desc = "Go to next tab" }) --
-map("n", "<leader>bj", "<cmd> bp<CR>", { desc = "Go to previous tab" }) --
+nomap("n", "<S-Tab>")
+map("n", "<leader>bn", "<cmd>enew<CR>", { desc = "Open new buffer" })
+map("n", "<leader>bx", "<cmd>bd<CR>", { desc = "Close current buffer" })
 
 -- NOTE: Set tmux-navigator keymaps -> Make compatible Nvim with Tmux
 map({ "n", "v", "t" }, "<C-h>", "<cmd>NvimTmuxNavigateLeft<CR>", { desc = "Window left" })
@@ -196,9 +194,9 @@ map("c", "<M-l>", "<S-Right>")
 -- Map leader-r to do a global replace of a word
 map("n", "<leader>rw", [[*N:%s/<C-R>=expand("<cword>")<CR>/]], { desc = "Replace word in buffer" })
 map("x", "<leader>rr", function()
-  local lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = vim.fn.mode() })
+  local lines = vim.fn.getregion(vim.fn.getpos "v", vim.fn.getpos ".", { type = vim.fn.mode() })
   local pattern = vim.fn.escape(table.concat(lines, "\n"), [[\/]]):gsub("\n", [[\n]])
-  vim.api.nvim_feedkeys(vim.keycode("<Esc>") .. [[:%s/\V\C]] .. pattern .. "/", "ni", false)
+  vim.api.nvim_feedkeys(vim.keycode "<Esc>" .. [[:%s/\V\C]] .. pattern .. "/", "ni", false)
 end, { desc = "Replace selection in buffer" })
 map("n", "<leader>rs", "<cmd>restart<CR>", { desc = "Restart Neovim" })
 
@@ -246,7 +244,6 @@ end, { silent = true, desc = "Go to top context" })
 map({ "n", "x" }, "<leader>tc", "<cmd>TextCaseOpenTelescope<CR>", { desc = "Telescope see all available text cases" })
 
 -- NOTE: Telescope
-map("n", "<leader>mm", "<cmd>Telescope marks<CR>", { desc = "Telescope see all marks" })
 map("n", "<leader>dd", "<cmd>Telescope diagnostics bufnr=0<CR>", { desc = "Telescope show buffer diagnostics" })
 map("n", "<leader>rr", ":Telescope registers<CR>", { desc = "Telescope show Registers" })
 map("n", "<leader>kk", ":Telescope keymaps<CR>", { desc = "Telescope show Keymaps" })
@@ -254,9 +251,7 @@ map("n", "<leader>tb", "<cmd>Telescope builtin<CR>", { desc = "Telescope see bui
 
 -- NOTE: LspSaga
 map({ "n", "x" }, "gd", "<cmd>Lspsaga peek_definition<CR>", { desc = "LSP definition" })
-map({ "n", "x" }, "gD", function()
-  vim.lsp.buf.definition()
-end, { desc = "LSP go to definition" })
+map("x", "gD", vim.lsp.buf.declaration, { desc = "LSP go to declaration" })
 map({ "n", "x" }, "gr", "<cmd>Lspsaga finder ref<CR>", { desc = "LSP show refrences" })
 map({ "n", "x" }, "gi", "<cmd>Lspsaga finder imp<CR>", { desc = "LSP implementation" })
 map({ "n", "x" }, "gt", "<cmd>Lspsaga finder tyd<CR>", { desc = "LSP definition type" })
@@ -268,10 +263,9 @@ map(
 )
 map({ "n", "x" }, "gn", "<cmd>Lspsaga incoming_calls<CR>", { desc = "LSP show incomming calls" })
 map({ "n", "x" }, "go", "<cmd>Lspsaga outgoing_calls<CR>", { desc = "LSP show outgoing calls" })
-map({ "n", "x" }, "gp", "<cmd>Lspsaga peek_definition<CR>", { desc = "LSP peek definition" })
 map({ "n", "x" }, "gpt", "<cmd>Lspsaga peek_type_definition<CR>", { desc = "LSP type peek definition" })
 map("n", "gl", "<cmd>Lspsaga outline<CR>", { desc = "LSP show outline" })
-map({ "n", "x" }, "<leader>lr", "<cmd>lsp restart<CR>", { desc = "LSP restart lsp" })
+map({ "n", "x" }, "<leader>rl", "<cmd>lsp restart<CR>", { desc = "LSP restart lsp" })
 map("n", "]d", "<cmd>Lspsaga diagnostic_jump_next<CR>", { desc = "LSP jump to next diagnostic in buffer" })
 map("n", "[d", "<cmd>Lspsaga diagnostic_jump_prev<CR>", { desc = "LSP jump to prev diagnostic in buffer" })
 map("n", "]e", function()
@@ -341,9 +335,6 @@ end, {
   desc = "[B]lame line",
 })
 
-map("n", "[[", "<cmd>bprevious<CR>", { desc = "Go to previous buffer" })
-map("n", "]]", "<cmd>bnext<CR>", { desc = "Go to next buffer" })
-
 map("n", "<leader>gd", gitsigns.diffthis, {
   desc = "[D]iff this",
 })
@@ -359,7 +350,7 @@ end, { desc = "[S]etqflist all" })
 map("n", "<leader>gq", gitsigns.setqflist, { desc = "[S]etqflist" })
 
 -- Toggles
-map("n", "<leader>gt", gitsigns.toggle_current_line_blame, { desc = "[T]oggle current line blame" })
+map("n", "<leader>gg", gitsigns.toggle_current_line_blame, { desc = "Toggle current line blame" })
 map("n", "<leader>gw", gitsigns.toggle_word_diff, { desc = "[T]oggle word diff" })
 map({ "o", "x", "n" }, "gv", gitsigns.select_hunk, { desc = "[S]elect Hunk" })
 
