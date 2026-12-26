@@ -2,7 +2,7 @@
 vim.api.nvim_create_autocmd("LspAttach", {
   group = vim.api.nvim_create_augroup("DinnoLspMappings", { clear = true }),
   callback = function(event)
-    for _, key in ipairs { "<leader>ra", "gd", "gD" } do
+    for _, key in ipairs { "<leader>ra", "gd" } do
       pcall(vim.keymap.del, "n", key, { buffer = event.buf })
     end
   end,

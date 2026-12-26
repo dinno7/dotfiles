@@ -58,7 +58,7 @@ return {
 
         local lang = vim.treesitter.language.get_lang(event.match)
         local stat = vim.uv.fs_stat(vim.api.nvim_buf_get_name(buf))
-        vim.b[buf].treesitter_large_file = stat and stat.size > 100 * 1024 or false
+        vim.b[buf].treesitter_large_file = event.match == "bigfile" or (stat and stat.size > 100 * 1024) or false
 
         if lang == "html" or vim.b[buf].treesitter_large_file then
           -- Built-in ftplugins can start highlighting later in the FileType event.

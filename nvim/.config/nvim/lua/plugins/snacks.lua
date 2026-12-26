@@ -24,8 +24,6 @@ local snacks = {
       center = true,
       toggles = {
         dim = true,
-        git_signs = true,
-        mini_diff_signs = true,
         diagnostics = false,
         inlay_hints = true,
       },
@@ -34,7 +32,6 @@ local snacks = {
     gh = { enabled = true },
     indent = { enabled = true },
     scroll = { enabled = true },
-    quickfile = { enabled = true },
     -- dashboard = { enabled = true },
     -- explorer = { enabled = true },
     -- notifier = {
@@ -259,13 +256,9 @@ local snacks = {
     },
     {
       "<leader>un",
-      function()
-        Snacks.notifier.hide()
-      end,
+      "<cmd>Noice dismiss<CR>",
       desc = "Dismiss All Notifications",
     },
-    -- NOTE: `]]` / `[[` (Snacks.words) removed: `words` is not enabled above and mappings.lua
-    -- overrides these keys with next/prev buffer anyway.
     {
       "<leader>N",
       desc = "Neovim News",
