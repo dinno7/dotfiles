@@ -195,6 +195,12 @@ map("c", "<M-l>", "<S-Right>")
 
 -- Map leader-r to do a global replace of a word
 map("n", "<leader>rw", [[*N:%s/<C-R>=expand("<cword>")<CR>/]], { desc = "Replace word in buffer" })
+map("x", "<leader>rr", function()
+  local lines = vim.fn.getregion(vim.fn.getpos("v"), vim.fn.getpos("."), { type = vim.fn.mode() })
+  local pattern = vim.fn.escape(table.concat(lines, "\n"), [[\/]]):gsub("\n", [[\n]])
+  vim.api.nvim_feedkeys(vim.keycode("<Esc>") .. [[:%s/\V\C]] .. pattern .. "/", "ni", false)
+end, { desc = "Replace selection in buffer" })
+map("n", "<leader>rs", "<cmd>restart<CR>", { desc = "Restart Neovim" })
 
 --
 -- NOTE: PLUGINS
