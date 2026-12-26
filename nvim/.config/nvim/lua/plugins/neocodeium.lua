@@ -4,6 +4,11 @@ return {
   cmd = "NeoCodeium",
   config = function()
     local neocodeium = require "neocodeium"
+    local function blink_visible()
+      local blink = package.loaded["blink.cmp"]
+      return blink and blink.is_menu_visible()
+    end
+
     -- NeoCodeium Configuration
     neocodeium.setup {
       -- If `false`, then would not start windsurf server (disabled state)
@@ -52,7 +57,7 @@ return {
         if name == ".env" or vim.startswith(name, ".env.") or vim.endswith(name, ".env") then
           return false
         end
-        return not vim.b[bufnr].treesitter_large_file and not (package.loaded.cmp and package.loaded.cmp.visible())
+        return not vim.b[bufnr].treesitter_large_file and not blink_visible()
       end,
       -- Set to `false` to disable suggestions in buffers with specific filetypes
       -- You can still enable disabled by this option buffer with `:NeoCodeium enable_buffer`
@@ -66,10 +71,14 @@ return {
       root_dir = { ".bzr", ".git", ".hg", ".svn", "_FOSSIL_", "package.json" },
     }
 
-    -- vim.api.nvim_create_autocmd("User", {
-    --   pattern = "NeoCodeiumCompletionDisplayed",
-    --   callback = function() require("cmp").abort() end
-    -- })
+    vim.api.nvim_create_autocmd("User", {
+      pattern = { "BlinkCmpMenuOpen", "NeoCodeiumCompletionDisplayed" },
+      callback = function()
+        if blink_visible() then
+          neocodeium.clear()
+        end
+      end,
+    })
 
     vim.keymap.set("i", "<A-enter>", function()
       neocodeium.accept()
